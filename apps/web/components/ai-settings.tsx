@@ -67,7 +67,7 @@ export function AiSettings({ vendors, canSave, result, vendor }: { vendors: Vend
         ))}
       </ul>
       <p className="text-sm text-muted">
-        When you ask, your question and up to 8 matching session docs are sent to the vendor you pick, and that account pays for it.
+        When you ask, your question and up to 8 matching docs are sent to the vendor you pick, and that account pays for it.
         Keys are stored encrypted and never shown again.
       </p>
     </>

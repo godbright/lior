@@ -10,6 +10,8 @@ export const shortDay = (date: string) => format(date, { day: "numeric", month: 
 export const longDate = (date: string) => format(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 export const sessionHref = (row: { repoId: number; file: string }) =>
   `/sessions/${row.repoId}/${encodeURIComponent(row.file)}`;
+export const pageHref = (row: { repoId: number; path: string }) =>
+  `/library/${row.repoId}/${row.path.split("/").map(encodeURIComponent).join("/")}`;
 export const isUrl = (value: string) => /^https?:\/\//i.test(value);
 export function prLabel(pr: string) {
   const number = isUrl(pr) ? /\/pull\/(\d+)/.exec(pr)?.[1] : pr.replace(/^#/, "");

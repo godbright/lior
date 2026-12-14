@@ -56,6 +56,27 @@ export const sessions = pgTable(
 /** A row as the sync writes it: Postgres fills in `haystack`. */
 export type SessionRow = Omit<typeof sessions.$inferSelect, "haystack">;
 
+export const pages = pgTable(
+  "pages",
+  {
+    repoId: bigint("repo_id", { mode: "number" }).notNull().references(() => repos.id, { onDelete: "cascade" }),
+    // From the repo's root, e.g. docs/setup.md.
+    path: text().notNull(),
+    blobSha: text("blob_sha"),
+    title: text().notNull(),
+    // When the file last changed, so it can sit in the timeline among the sessions.
+    date: timestamp({ mode: "string" }).notNull(),
+    body: text().notNull(),
+    haystack: text().generatedAlwaysAs((): SQL => sql`lower(path || E'\\n' || title || E'\\n' || body)`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.repoId, t.path] }),
+    index("pages_haystack").using("gin", sql`${t.haystack} gin_trgm_ops`),
+  ],
+);
+
+export type PageRow = Omit<typeof pages.$inferSelect, "haystack">;
+
 // --- Recorded in the portal, not in git: needs backups. ---
 
 export const reviews = pgTable(

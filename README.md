@@ -1,5 +1,5 @@
 # Lior
-An open source, self-hosted platform that keeps developers in context of what their AI coding agents did: session docs written at the source, a timeline, search, a feature map and ask-the-docs.
+An open source, self-hosted platform that keeps developers in context of what their AI coding agents did: session docs written at the source, a timeline of session docs and each repo's own docs, search, a feature map and ask-the-docs.
 
 Open this folder in Claude Code (`cd ~/codes/lior && claude`). CLAUDE.md loads automatically and points to everything else.
 

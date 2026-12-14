@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, like, sql, type SQL } from "drizzle-orm";
 import { db } from "../db.ts";
-import { repos, sessions } from "../db-schema.ts";
+import { pages, repos, sessions } from "../db-schema.ts";
 import { likePattern } from "../search.ts";
 
 export const MAX_DOCS = 8;
@@ -24,59 +24,99 @@ export function questionTerms(question: string): string[] {
 export interface Source {
   repoId: number;
   repo: string;
+  /** A session doc's file name, or a library file's path. */
   file: string;
+  kind: "session" | "library";
   title: string;
-  date: string;
-  author: string | null;
-  feature: string | null;
-  verified: string | null;
-  summary: string;
-  files: string[];
   body: string;
+  date?: string;
+  author?: string | null;
+  feature?: string | null;
+  verified?: string | null;
+  summary?: string;
+  files?: string[];
 }
 
-const columns = {
+const sessionColumns = {
   repoId: sessions.repoId, repo: repos.name, file: sessions.file, title: sessions.title, date: sessions.date,
   author: sessions.author, feature: sessions.feature, verified: sessions.verified, summary: sessions.summary,
   files: sessions.files, body: sessions.body,
 };
+const pageColumns = { repoId: pages.repoId, repo: repos.name, file: pages.path, title: pages.title, body: pages.body };
+
+// A word in the title counts for more than one in the text.
+const termScore = (term: string, title: typeof sessions.title | typeof pages.title, text: typeof sessions.haystack | typeof pages.haystack) => {
+  const pattern = likePattern(term);
+  return sql`(case when lower(${title}) like ${pattern} then 3 when ${like(text, pattern)} then 1 else 0 end)`;
+};
+const total = (parts: SQL[]) => (parts.length ? sql<number>`(${sql.join(parts, sql` + `)})`.mapWith(Number) : undefined);
+
+export interface Pinned {
+  kind: Source["kind"];
+  repoId: number;
+  file: string;
+}
 
 /**
- * The docs to answer from: those the question names, topped up with the newest.
+ * The docs to answer from: those the question names, from session docs and library files,
+ * topped up with the newest sessions and then READMEs.
  * Like every query, `allowed` bounds what can come back.
  */
 export async function retrieve(
   allowed: number[],
   question: string,
-  options: { repo?: string; pinned?: { repoId: number; file: string } } = {},
+  options: { repo?: string; pinned?: Pinned } = {},
 ): Promise<Source[]> {
-  const scope = and(inArray(sessions.repoId, allowed), options.repo ? eq(repos.name, options.repo) : undefined);
-  const select = (where: SQL | undefined) =>
-    db().select(columns).from(sessions).innerJoin(repos, eq(repos.id, sessions.repoId)).where(and(scope, where));
+  const inRepo = options.repo ? eq(repos.name, options.repo) : undefined;
+  const fromSessions = (where: SQL | undefined, score: SQL<number> = sql<number>`0`) =>
+    db().select({ ...sessionColumns, score: score.as("score") }).from(sessions)
+      .innerJoin(repos, eq(repos.id, sessions.repoId))
+      .where(and(inArray(sessions.repoId, allowed), inRepo, where));
+  const fromLibrary = (where: SQL | undefined, score: SQL<number> = sql<number>`0`) =>
+    db().select({ ...pageColumns, score: score.as("score") }).from(pages)
+      .innerJoin(repos, eq(repos.id, pages.repoId))
+      .where(and(inArray(pages.repoId, allowed), inRepo, where));
 
-  const scores: SQL[] = questionTerms(question).map((term) => {
-    const pattern = likePattern(term);
-    return sql`(case when lower(${sessions.title}) like ${pattern} then 3 when ${like(sessions.haystack, pattern)} then 1 else 0 end)`;
-  });
+  const terms = questionTerms(question);
+  const forSessions = terms.map((t) => termScore(t, sessions.title, sessions.haystack));
   // Questions about a state rather than a subject.
   if (/\b(open|unfinished|left|todo|unanswered|unresolved)\b/i.test(question)) {
-    scores.push(sql`(case when ${sessions.openQuestions} > 0 then 2 else 0 end)`);
+    forSessions.push(sql`(case when ${sessions.openQuestions} > 0 then 2 else 0 end)`);
   }
   if (/\b(untested|unverified|tested|verified)\b/i.test(question)) {
-    scores.push(sql`(case when ${sessions.verified} in ('partly', 'untested') then 2 else 0 end)`);
+    forSessions.push(sql`(case when ${sessions.verified} in ('partly', 'untested') then 2 else 0 end)`);
   }
+  const sessionScore = total(forSessions);
+  const libraryScore = total(terms.map((t) => termScore(t, pages.title, pages.haystack)));
+  const { pinned } = options;
 
-  const score = scores.length ? sql`(${sql.join(scores, sql` + `)})` : undefined;
-  const [pinned, matching, newest] = await Promise.all([
-    options.pinned
-      ? select(and(eq(sessions.repoId, options.pinned.repoId), eq(sessions.file, options.pinned.file)))
-      : [],
-    score ? select(sql`${score} > 0`).orderBy(desc(score), desc(sessions.date)).limit(MAX_DOCS) : [],
-    select(undefined).orderBy(desc(sessions.date), sessions.repoId, sessions.file).limit(MAX_DOCS),
+  const [chosen, sessionMatches, libraryMatches, newest, readmes] = await Promise.all([
+    !pinned ? []
+      : pinned.kind === "session"
+        ? fromSessions(and(eq(sessions.repoId, pinned.repoId), eq(sessions.file, pinned.file)))
+        : fromLibrary(and(eq(pages.repoId, pinned.repoId), eq(pages.path, pinned.file))),
+    sessionScore ? fromSessions(sql`${sessionScore} > 0`, sessionScore).orderBy(desc(sessionScore), desc(sessions.date)).limit(MAX_DOCS) : [],
+    libraryScore ? fromLibrary(sql`${libraryScore} > 0`, libraryScore).orderBy(desc(libraryScore), pages.repoId, pages.path).limit(MAX_DOCS) : [],
+    fromSessions(undefined).orderBy(desc(sessions.date), sessions.repoId, sessions.file).limit(MAX_DOCS),
+    fromLibrary(sql`lower(${pages.path}) = 'readme.md'`).orderBy(pages.repoId).limit(MAX_DOCS),
   ]);
 
+  const kind = <T>(k: Source["kind"], rows: T[]) => rows.map((row) => ({ ...row, kind: k }));
+  // Best matches first, whichever kind; a session wins a tie, since it says why.
+  const matches = [...kind("session", sessionMatches), ...kind("library", libraryMatches)].sort((a, b) => b.score - a.score);
+  const found = [
+    ...kind(pinned?.kind ?? "session", chosen),
+    ...matches,
+    ...kind("session", newest),
+    ...kind("library", readmes),
+  ];
+
   const seen = new Set<string>();
-  return [...pinned, ...matching, ...newest]
-    .filter((doc) => !seen.has(`${doc.repoId}/${doc.file}`) && !!seen.add(`${doc.repoId}/${doc.file}`))
-    .slice(0, MAX_DOCS);
+  return found
+    .filter((doc) => {
+      const id = `${doc.kind}:${doc.repoId}/${doc.file}`;
+      return !seen.has(id) && !!seen.add(id);
+    })
+    .slice(0, MAX_DOCS)
+    .map(({ score: _, ...doc }) => doc as Source);
 }

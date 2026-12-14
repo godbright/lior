@@ -4,7 +4,7 @@ import { eq, notInArray } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { isLocalMode, loadApp } from "./app-config.ts";
 import { db } from "./db.ts";
-import { repos, sessions } from "./db-schema.ts";
+import { pages, repos, sessions } from "./db-schema.ts";
 import type { AppCredentials } from "./github.ts";
 import { readRepo } from "./read-repo.ts";
 import { removeRepos, syncInstalled, syncOne, type RepoRef } from "./sync-github.ts";
@@ -37,6 +37,8 @@ async function syncLocal() {
         await tx.insert(repos).values({ id, ...info }).onConflictDoUpdate({ target: repos.id, set: info });
         await tx.delete(sessions).where(eq(sessions.repoId, id));
         for (let i = 0; i < found.rows.length; i += 500) await tx.insert(sessions).values(found.rows.slice(i, i + 500));
+        await tx.delete(pages).where(eq(pages.repoId, id));
+        for (let i = 0; i < found.pages.length; i += 100) await tx.insert(pages).values(found.pages.slice(i, i + 100));
       });
     } catch (error) {
       problems.push(`${name}: ${(error as Error).message}`);

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-interface Repo { id: number; name: string; docs: number; recent: number; hasRule: boolean; hasHook: boolean; synced: string }
+interface Repo { id: number; name: string; docs: number; pages: number; recent: number; hasRule: boolean; hasHook: boolean; synced: string }
 
 const setUp = (repo: Repo) => repo.docs > 0 || repo.hasRule || repo.hasHook;
 
@@ -37,13 +37,14 @@ export function RepoList({ repos }: { repos: Repo[] }) {
         {shown.map((repo) => (
           <li key={repo.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
             <div className="min-w-0 flex-1 basis-56">
-              {repo.docs > 0 ? (
+              {repo.docs > 0 || repo.pages > 0 ? (
                 <Link href={`/?repo=${encodeURIComponent(repo.name)}`} className="font-semibold break-words text-link">{repo.name}</Link>
               ) : (
                 <span className="font-semibold break-words">{repo.name}</span>
               )}
               <div className="text-[13px] text-muted">
-                {repo.docs > 0 ? `${repo.docs} doc${repo.docs > 1 ? "s" : ""}, ${repo.recent} this week` : "No session docs"} · synced {repo.synced}
+                {repo.docs > 0 ? `${repo.docs} session doc${repo.docs > 1 ? "s" : ""}, ${repo.recent} this week` : "No session docs"}
+                {repo.pages > 0 && ` · ${repo.pages} repo file${repo.pages > 1 ? "s" : ""}`} · synced {repo.synced}
               </div>
             </div>
             <Status repo={repo} />

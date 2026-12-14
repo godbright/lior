@@ -5,7 +5,7 @@ import { askEnabled, explain, streamAnswer, type Turn } from "@/lib/ai/providers
 import { allow } from "@/lib/ai/rate-limit";
 import { retrieve } from "@/lib/ai/retrieve";
 import { sameOrigin } from "@/lib/ai/same-origin";
-import { sessionHref } from "@/lib/format";
+import { pageHref, sessionHref } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const owner = ownerOf(viewer);
 
   const input = (await request.json().catch(() => null)) as null | {
-    provider?: unknown; model?: unknown; question?: unknown; repo?: unknown; session?: unknown; history?: unknown;
+    provider?: unknown; model?: unknown; question?: unknown; repo?: unknown; session?: unknown; page?: unknown; history?: unknown;
   };
   const question = typeof input?.question === "string" ? input.question.trim().slice(0, 2000) : "";
   const model = typeof input?.model === "string" ? input.model.slice(0, 200) : "";
@@ -31,12 +31,14 @@ export async function POST(request: Request) {
   const history = (Array.isArray(input?.history) ? input.history : []).filter(
     (t): t is Turn => (t?.role === "user" || t?.role === "assistant") && typeof t.content === "string" && !!t.content,
   );
-  const [, repoId, file] = /^(-?\d+)\/(.+)$/.exec(typeof input?.session === "string" ? input.session : "") ?? [];
+  // "Ask about this change" or "about this file": "<repo id>/<file>".
+  const about = typeof input?.page === "string" ? input.page : typeof input?.session === "string" ? input.session : "";
+  const [, repoId, file] = /^(-?\d+)\/(.+)$/.exec(about) ?? [];
   // A follow-up such as "why?" is about what was asked before it.
   const before = history.findLast((t) => t.role === "user")?.content ?? "";
   const docs = await retrieve(viewer.repoIds, `${question} ${before}`, {
     repo: typeof input?.repo === "string" && input.repo ? input.repo : undefined,
-    pinned: file ? { repoId: Number(repoId), file } : undefined,
+    pinned: file ? { kind: typeof input?.page === "string" ? "library" : "session", repoId: Number(repoId), file } : undefined,
   });
 
   const encoder = new TextEncoder();
@@ -48,11 +50,18 @@ export async function POST(request: Request) {
       try {
         send({
           type: "sources",
-          sources: docs.map((d) => ({ title: d.title, repo: d.repo, date: d.date, href: sessionHref(d) })),
+          sources: docs.map((d) => ({
+            title: d.title,
+            repo: d.repo,
+            // Sessions have a date; files are told apart by their path.
+            date: d.date,
+            path: d.kind === "library" ? d.file : undefined,
+            href: d.kind === "library" ? pageHref({ repoId: d.repoId, path: d.file }) : sessionHref(d),
+          })),
         });
         // Nothing to answer from: no model call, so no cost and no invented answer.
         if (!docs.length) {
-          send({ type: "done", note: "There are no session docs to answer from yet." });
+          send({ type: "done", note: "There are no docs to answer from yet." });
           return;
         }
         const turns = messages(history, question, docs, new Date().toISOString().slice(0, 10));

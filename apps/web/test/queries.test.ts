@@ -6,7 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { keyFor, removeKey, saveKey, vendorStatus } from "../lib/ai/keys.ts";
 import { retrieve } from "../lib/ai/retrieve.ts";
 import { db } from "../lib/db.ts";
-import { repos, sessions } from "../lib/db-schema.ts";
+import { pages, repos, sessions } from "../lib/db-schema.ts";
+import { libraryFiles, libraryPage } from "../lib/library.ts";
 import { featureList, featureSessions } from "../lib/features.ts";
 import { reviewOf, reviewQueue, setChecked } from "../lib/reviews.ts";
 import { countMatches, facets, repoStatus, session, stats, timeline } from "../lib/queries.ts";
@@ -50,7 +51,7 @@ describe.skipIf(!available)("access filtering", () => {
   });
 
   it("searches text, tags and paths, only in allowed repos", async () => {
-    const find = async (q: string, allowed = [1, 2]) => (await timeline(allowed, { q }, 1)).rows.map((r) => r.author);
+    const find = async (q: string, allowed = [1, 2]) => (await timeline(allowed, { q }, 1)).rows.map((r) => (r.kind === "session" ? r.author : r.title));
     expect(await find("OPEN title")).toEqual(["open"]); // every word, any case
     expect(await find("secret-tag")).toEqual(["secret"]);
     expect((await find("src/pay")).sort()).toEqual(["open", "secret"]);
@@ -81,11 +82,32 @@ describe.skipIf(!available)("access filtering", () => {
   it("gives a model only docs from allowed repos", async () => {
     const who = async (...args: Parameters<typeof retrieve>) => (await retrieve(...args)).map((d) => d.repoId);
     expect(await who([1], "secret title")).toEqual([1]); // nothing matches in repo 1: its newest
-    expect(await who([1], "anything", { pinned: { repoId: 2, file: "a.md" } })).toEqual([1]);
+    expect(await who([1], "anything", { pinned: { kind: "session", repoId: 2, file: "a.md" } })).toEqual([1]);
     expect(await who([1, 2], "anything", { repo: "o/open" })).toEqual([1]);
     expect((await who([1, 2], "what did secret do?"))[0]).toBe(2); // the match comes first
     expect((await who([1, 2], "what is still open?")).sort()).toEqual([1, 2]);
     expect(await who([], "title")).toEqual([]);
+  });
+
+  it("lists, searches and answers from repo files only in allowed repos", async () => {
+    const page = (repoId: number, who: string) => ({ repoId, path: "docs/a.md", title: `${who} guide`, date: "2020-01-02 10:00:00", body: `${who} zebra notes` });
+    await db().insert(pages).values([page(1, "open"), page(2, "secret")]);
+    const titles = async (allowed: number[], filters = {}) => (await timeline(allowed, filters, 1)).rows.map((r) => r.title);
+    const results = [
+      await libraryFiles([1], 2), await libraryPage([1], 2, "docs/a.md"), await titles([1]),
+      await titles([1], { q: "zebra" }), await titles([1], { repo: "o/secret" }), await facets([1]),
+      await retrieve([1], "zebra secret"), await retrieve([1], "x", { pinned: { kind: "library", repoId: 2, file: "docs/a.md" } }),
+    ];
+    expect(JSON.stringify(results)).not.toContain("secret");
+    // One list, newest first: today's session, then the older file.
+    expect(await titles([1])).toEqual(["open title", "open guide"]);
+    expect(await titles([1, 2], { q: "zebra" })).toEqual(["open guide", "secret guide"]);
+    expect(await titles([1, 2], { q: "zebra", repo: "o/secret" })).toEqual(["secret guide"]);
+    expect(await titles([1], { type: "fix" })).toEqual(["open title"]); // files have no type
+    expect(await countMatches([1], {})).toBe(2);
+    expect((await facets([1])).repo).toEqual([{ value: "o/open", n: 2 }]);
+    expect((await retrieve([1, 2], "zebra"))[0]).toMatchObject({ kind: "library", file: "docs/a.md" });
+    expect((await retrieve([1], "x", { pinned: { kind: "library", repoId: 1, file: "docs/a.md" } }))[0]).toMatchObject({ kind: "library" });
   });
 
   it("keeps each person's AI key to themselves, encrypted", async () => {

@@ -7,7 +7,7 @@ export function NavLinks({ ask }: { ask: boolean }) {
   const path = usePathname();
   const links = [
     // A session page is opened from the timeline, so it counts as part of it.
-    { href: "/", label: "Docs", active: path === "/" || path.startsWith("/sessions/") },
+    { href: "/", label: "Docs", active: path === "/" || path.startsWith("/sessions/") || path.startsWith("/library") },
     { href: "/features", label: "Feature map", active: path.startsWith("/features") },
     ...(ask ? [{ href: "/ask", label: "Ask the docs", active: path.startsWith("/ask") }] : []),
     { href: "/review", label: "To verify", active: path.startsWith("/review") },

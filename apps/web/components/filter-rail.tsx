@@ -12,7 +12,8 @@ export function FilterRail({ path, filters, options }: { path: string; filters: 
       {FILTERS.map((key) => options[key].length > 0 && (
         <div key={key}>
           <div className="label mb-1.5">{TITLES[key]}</div>
-          <div className="-ml-3 flex flex-wrap gap-1">
+          {/* Every repo is listed, so a long list scrolls in place. */}
+          <div className="-ml-3 flex max-h-72 flex-wrap gap-1 overflow-y-auto">
             {options[key].map(({ value, n }) => {
               const active = filters[key] === value;
               return (
@@ -22,7 +23,7 @@ export function FilterRail({ path, filters, options }: { path: string; filters: 
                   aria-current={active ? "true" : undefined}
                   className={`rounded-control px-3 py-1.5 text-sm font-medium ${active ? "bg-accent text-on-accent" : "text-muted hover:bg-subtle"}`}
                 >
-                  {value} <span className="opacity-70">{n}</span>
+                  {key === "repo" ? value.split("/").pop() : value} <span className="opacity-70">{n}</span>
                 </Link>
               );
             })}

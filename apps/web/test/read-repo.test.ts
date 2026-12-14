@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { countOpenQuestions } from "../lib/doc-row.ts";
+import { resolveLink } from "../lib/links.ts";
 import { readRepo } from "../lib/read-repo.ts";
 
 let root: string;
@@ -34,6 +35,28 @@ describe("readRepo", () => {
     expect(problems).toHaveLength(1);
   });
 
+  it("reads the README and docs folder as the library, without following links", async () => {
+    mkdirSync(join(root, "docs/guides"), { recursive: true });
+    mkdirSync(join(root, "docs/node_modules"), { recursive: true });
+    writeFileSync(join(root, "README.md"), "# The **app**\ntext");
+    writeFileSync(join(root, "docs/guides/setup.md"), "---\ntitle: \"Set up\"\n---\nsteps");
+    writeFileSync(join(root, "docs/plain.md"), "```\n# not a heading\n```\n");
+    writeFileSync(join(root, "docs/node_modules/x.md"), "vendored");
+    writeFileSync(join(root, "docs/ai/TEMPLATE.md"), "empty");
+    writeFileSync(join(root, "NOTES.md"), "outside docs");
+    symlinkSync("/etc/hosts", join(root, "docs/link.md"));
+    put("s.md", doc);
+    const { pages, rows } = await readRepo(root, -1, "r");
+    expect(pages.map((p) => [p.path, p.title])).toEqual([
+      ["docs/guides/setup.md", "Set up"],
+      ["docs/plain.md", "plain.md"],
+      ["README.md", "The app"],
+    ]);
+    expect(pages[0]!.body).toBe("steps");
+    expect(pages[0]!.date).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/);
+    expect(rows).toHaveLength(1);
+  });
+
   it("is empty for a repo without docs, and throws for a missing repo", async () => {
     rmSync(join(root, "docs"), { recursive: true });
     expect(await readRepo(root, -1, "r")).toMatchObject({ rows: [], problems: [], hasHook: false, hasRule: false });
@@ -46,4 +69,11 @@ describe("countOpenQuestions", () => {
     "%j -> %i",
     (section, expected) => expect(countOpenQuestions(section)).toBe(expected),
   );
+});
+
+describe("resolveLink", () => {
+  it.each([
+    ["other.md", "docs/a/other.md"], ["./b/c.md#part", "docs/a/b/c.md"], ["../x.md", "docs/x.md"], ["/README.md", "README.md"],
+    ["../../../etc/passwd", undefined], ["https://x.dev", undefined], ["javascript:alert(1)", undefined], ["//evil.example", undefined], ["#part", undefined],
+  ])("%s -> %s", (href, expected) => expect(resolveLink("docs/a/page.md", href)).toBe(expected));
 });

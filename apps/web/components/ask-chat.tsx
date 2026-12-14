@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Answer } from "./answer";
 import { shortDay } from "@/lib/format";
 
-interface Source { title: string; repo: string; date: string; href: string }
+interface Source { title: string; repo: string; date?: string; path?: string; href: string }
 interface Reply { question: string; text: string; sources: Source[]; model: string; note?: string; error?: string; done: boolean }
 interface Listing { models: { id: string; label: string }[]; preferred?: string; error?: string }
 export interface Vendor { id: string; label: string }
@@ -16,7 +16,7 @@ const SUGGESTED = ["What changed last week?", "What is still open?", "What has n
 const remember = (value: string) => { try { localStorage.setItem("lior.model", value); } catch {} };
 const recall = () => { try { return localStorage.getItem("lior.model") ?? ""; } catch { return ""; } };
 
-export function AskChat({ vendors, repos, pinned }: { vendors: Vendor[]; repos: string[]; pinned?: { id: string; title: string } }) {
+export function AskChat({ vendors, repos, pinned }: { vendors: Vendor[]; repos: string[]; pinned?: { id: string; kind: "session" | "library"; title: string } }) {
   const [listings, setListings] = useState<Record<string, Listing>>({});
   const [picked, setPicked] = useState("");
   const [repo, setRepo] = useState("");
@@ -80,7 +80,10 @@ export function AskChat({ vendors, repos, pinned }: { vendors: Vendor[]; repos: 
       const response = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ provider: vendor, model, question, repo, session: pinned?.id, history }),
+        body: JSON.stringify({
+          provider: vendor, model, question, repo, history,
+          [pinned?.kind === "library" ? "page" : "session"]: pinned?.id,
+        }),
         signal: abort.signal,
       });
       const type = response.headers.get("content-type") ?? "";
@@ -149,14 +152,14 @@ export function AskChat({ vendors, repos, pinned }: { vendors: Vendor[]; repos: 
               <div className="space-y-3" aria-live="polite">
                 <p className="text-sm text-muted">
                   {reply.model}
-                  {reply.sources.length > 0 && ` · from ${reply.sources.length} session doc${reply.sources.length > 1 ? "s" : ""}`}
+                  {reply.sources.length > 0 && ` · from ${reply.sources.length} doc${reply.sources.length > 1 ? "s" : ""}`}
                   {!reply.done && !reply.text && " · thinking…"}
                 </p>
                 {reply.text && <Answer text={reply.text} sources={reply.sources} />}
                 {reply.error && <p className="text-danger">{reply.error}</p>}
                 {reply.note && <p className="text-sm text-warning">{reply.note}</p>}
                 {reply.done && reply.text && !/\[\d+\]/.test(reply.text) && (
-                  <p className="text-sm text-warning">This answer cites no session doc, so check it before relying on it.</p>
+                  <p className="text-sm text-warning">This answer cites no doc, so check it before relying on it.</p>
                 )}
                 {reply.done && <Sources reply={reply} />}
               </div>
@@ -176,7 +179,7 @@ export function AskChat({ vendors, repos, pinned }: { vendors: Vendor[]; repos: 
             {pinned && (
               <p className="mb-2 flex w-fit max-w-full items-center gap-2 rounded-control bg-subtle px-2 py-1 text-sm">
                 <span className="truncate">About: <strong>{pinned.title}</strong></span>
-                <Link href="/ask" aria-label="Stop asking about this change only" className="px-1 font-bold text-muted">×</Link>
+                <Link href="/ask" aria-label="Stop asking about this one only" className="px-1 font-bold text-muted">×</Link>
               </p>
             )}
             <textarea
@@ -224,7 +227,7 @@ function Sources({ reply }: { reply: Reply }) {
       {cited.map((source) => (
         <li key={source.n} className="min-w-0 flex-1 basis-56">
           <Link href={source.href} className="block h-full rounded-control border border-border bg-surface px-3 py-2 hover:bg-subtle">
-            <span className="block text-[13px] break-words text-muted">[{source.n}] {source.repo} · {shortDay(source.date)}</span>
+            <span className="block text-[13px] break-words text-muted">[{source.n}] {source.repo} · {source.date ? shortDay(source.date) : source.path}</span>
             <span className="font-semibold">{source.title}</span>
           </Link>
         </li>

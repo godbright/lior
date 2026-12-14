@@ -22,8 +22,8 @@ A chat that answers from session docs, with a choice of AI vendor. Built (milest
 - The model picker lists only vendors with a working key, grouped by vendor.
 
 ## How a question is answered
-1. Pick up to 8 docs from repos you can read: those matching the question's words, then the newest. "Ask about this change" puts that doc first. No vector database.
-2. Send them, numbered, with the question and the last few turns (each doc cut at 6,000 characters).
+1. Pick up to 8 docs from repos you can read: session docs and repo files (`08-library.md`) matching the question's words, then the newest sessions, then READMEs. "Ask about this change" (or "this file") puts that one first. No vector database.
+2. Send them, numbered, with the question and the last few turns (each cut at 6,000 characters, around the first match in a long file).
 3. Stream the answer. `[n]` links to the doc; if nothing is cited, the screen says so. With no docs, no model is called.
 
 ## Safety

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FileRow } from "@/components/file-row";
 import { FilterRail } from "@/components/filter-rail";
 import { SessionCard } from "@/components/session-card";
 import { SyncButton } from "@/components/sync-button";
@@ -28,7 +29,7 @@ export default async function Timeline({ searchParams }: { searchParams: SearchP
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Docs</h1>
-          <p className="text-muted">What Claude Code did across your repos, one entry per session, newest first.</p>
+          <p className="text-muted">What Claude Code did, and your repos&apos; own docs, newest first.</p>
         </div>
         <form action={syncNow}>
           <SyncButton />
@@ -57,14 +58,16 @@ export default async function Timeline({ searchParams }: { searchParams: SearchP
         <main className="min-w-0 space-y-6">
           {rows.length === 0 && (
             <p className="card text-muted">
-              {filtered ? "No sessions match these filters." : "No session docs yet. See Settings, then press Sync now."}
+              {filtered ? "Nothing matches these filters." : "No docs yet. See Settings, then press Sync now."}
             </p>
           )}
           {[...days].map(([day, entries]) => (
             <section key={day} aria-label={dayLabel(day)}>
               <h2 className="label mb-2">{dayLabel(day)}</h2>
               <div className="space-y-3">
-                {entries.map((row) => <SessionCard key={`${row.repoId}/${row.file}`} row={row} />)}
+                {entries.map((row) => row.kind === "session"
+                  ? <SessionCard key={`${row.repoId}/${row.file}`} row={row} />
+                  : <FileRow key={`${row.repoId}:${row.path}`} file={row} />)}
               </div>
             </section>
           ))}

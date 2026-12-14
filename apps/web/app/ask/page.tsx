@@ -4,18 +4,24 @@ import { AskChat } from "@/components/ask-chat";
 import { requireViewer } from "@/lib/access";
 import { ownerOf, vendorStatus } from "@/lib/ai/keys";
 import { askEnabled } from "@/lib/ai/providers";
+import { libraryPage } from "@/lib/library";
 import { repoStatus, session } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
-export default async function Ask({ searchParams }: { searchParams: Promise<{ session?: string }> }) {
+export default async function Ask({ searchParams }: { searchParams: Promise<{ session?: string; page?: string }> }) {
   if (!askEnabled()) notFound();
   const viewer = await requireViewer();
-  const [, repoId, file] = /^(-?\d+)\/(.+)$/.exec((await searchParams).session ?? "") ?? [];
+  const params = await searchParams;
+  const [, repoId, file] = /^(-?\d+)\/(.+)$/.exec(params.page ?? params.session ?? "") ?? [];
+  const kind = params.page ? ("library" as const) : ("session" as const);
   const [vendors, repos, found] = await Promise.all([
     vendorStatus(ownerOf(viewer)),
     repoStatus(viewer.repoIds),
-    file ? session(viewer.repoIds, Number(repoId), file) : undefined,
+    !file ? undefined
+      : kind === "library"
+        ? libraryPage(viewer.repoIds, Number(repoId), file)
+        : session(viewer.repoIds, Number(repoId), file).then((s) => s?.row),
   ]);
   const usable = vendors.filter((v) => v.hint || v.shared).map(({ id, label }) => ({ id, label }));
 
@@ -31,8 +37,8 @@ export default async function Ask({ searchParams }: { searchParams: Promise<{ se
       ) : (
         <AskChat
           vendors={usable}
-          repos={repos.filter((r) => r.docs > 0).map((r) => r.name)}
-          pinned={found ? { id: `${found.row.repoId}/${found.row.file}`, title: found.row.title } : undefined}
+          repos={repos.filter((r) => r.docs > 0 || r.pages > 0).map((r) => r.name)}
+          pinned={found ? { id: `${repoId}/${file}`, kind, title: found.title } : undefined}
         />
       )}
     </main>

@@ -81,7 +81,7 @@ async function Repos({ viewer, local }: { viewer: Viewer; local: boolean }) {
   const repos = status.map((r) => {
     const synced = r.syncedAt.toISOString();
     return {
-      id: r.id, name: r.name, docs: r.docs, recent: r.recent, hasRule: r.hasRule, hasHook: r.hasHook,
+      id: r.id, name: r.name, docs: r.docs, pages: r.pages, recent: r.recent, hasRule: r.hasRule, hasHook: r.hasHook,
       synced: `${shortDay(synced.slice(0, 19))}, ${timeOf(synced)} UTC`,
     };
   });

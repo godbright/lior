@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SECTIONS, splitSections } from "@lior/schema";
 import { Badges } from "@/components/badges";
 import { Markdown } from "@/components/markdown";
+import { requireViewer } from "@/lib/access";
 import { isUrl, longDate, prLabel, sessionHref, timeOf } from "@/lib/format";
 import { session } from "@/lib/queries";
 
@@ -10,7 +11,9 @@ export const dynamic = "force-dynamic";
 
 export default async function SessionPage({ params }: { params: Promise<{ repo: string; file: string }> }) {
   const { repo, file } = await params;
-  const found = await session(decodeURIComponent(repo), decodeURIComponent(file));
+  const { repoIds } = await requireViewer();
+  const id = Number(repo);
+  const found = Number.isSafeInteger(id) ? await session(repoIds, id, decodeURIComponent(file)) : undefined;
   if (!found) notFound();
   const { row, earlier } = found;
   const sections = splitSections(row.body);

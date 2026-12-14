@@ -20,6 +20,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           <nav aria-label="Portal" className="mx-auto flex max-w-6xl items-center gap-6 px-5 py-3">
             <Link href="/"><Logo /></Link>
             <Link href="/" className="font-semibold text-muted">Recent changes</Link>
+            <Link href="/settings" className="font-semibold text-muted">Settings</Link>
             <ThemeToggle />
           </nav>
         </header>

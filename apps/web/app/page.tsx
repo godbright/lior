@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Badges } from "@/components/badges";
+import { requireViewer } from "@/lib/access";
 import { dayLabel, dayOf, isUrl, prLabel, sessionHref, timeOf } from "@/lib/format";
 import { facets, FILTERS, stats, timeline, type Filters } from "@/lib/queries";
 import { syncNow } from "./actions";
@@ -24,7 +25,12 @@ export default async function Timeline({ searchParams }: { searchParams: Promise
     if (typeof value === "string" && value) filters[key] = value.replaceAll("\0", "");
   }
   const page = Math.min(Math.max(Math.trunc(Number(params.page)) || 1, 1), 10_000);
-  const [{ rows, hasMore }, totals, options] = await Promise.all([timeline(filters, page), stats(), facets()]);
+  const { repoIds, problem } = await requireViewer();
+  const [{ rows, hasMore }, totals, options] = await Promise.all([
+    timeline(repoIds, filters, page),
+    stats(repoIds),
+    facets(repoIds),
+  ]);
   const days = new Map<string, typeof rows>();
   for (const row of rows) days.set(dayOf(row.date), [...(days.get(dayOf(row.date)) ?? []), row]);
   const filtered = Object.keys(filters).length > 0;
@@ -37,9 +43,11 @@ export default async function Timeline({ searchParams }: { searchParams: Promise
           <p className="text-muted">What Claude Code did across your repos, one entry per session, newest first.</p>
         </div>
         <form action={syncNow}>
-          <button className="cursor-pointer rounded-control bg-accent px-4 py-2 font-semibold text-on-accent hover:brightness-95">Sync now</button>
+          <button className="button">Sync now</button>
         </form>
       </div>
+
+      {problem && <p className="card mt-4 text-warning">{problem}</p>}
 
       <dl className="card my-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {[
@@ -83,7 +91,7 @@ export default async function Timeline({ searchParams }: { searchParams: Promise
         <main className="min-w-0 space-y-6">
           {rows.length === 0 && (
             <p className="card text-muted">
-              {filtered ? "No sessions match these filters." : "No session docs yet. Check LIOR_LOCAL_REPOS, then press Sync now."}
+              {filtered ? "No sessions match these filters." : "No session docs yet. See Settings, then press Sync now."}
             </p>
           )}
           {[...days].map(([day, entries]) => (
@@ -91,7 +99,7 @@ export default async function Timeline({ searchParams }: { searchParams: Promise
               <h2 className="label mb-2">{dayLabel(day)}</h2>
               <div className="space-y-3">
                 {entries.map((row) => (
-                  <article key={`${row.repo}/${row.file}`} className="card relative hover:bg-subtle">
+                  <article key={`${row.repoId}/${row.file}`} className="card relative hover:bg-subtle">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                       <Badges row={row} />
                       {timeOf(row.date) !== "00:00" && <span>{timeOf(row.date)}</span>}

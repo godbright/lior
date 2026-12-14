@@ -1,11 +1,25 @@
-import { index, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
-/** A copy of the docs in git. Everything here can be deleted and synced again. */
+// --- A copy of what is in git. It can be deleted and synced again. ---
+
+export const repos = pgTable("repos", {
+  // GitHub's id, so a rename keeps its history. Local folders use negative ids.
+  id: bigint({ mode: "number" }).primaryKey(),
+  name: text().notNull(),
+  installationId: bigint("installation_id", { mode: "number" }),
+  defaultBranch: text("default_branch"),
+  lastSha: text("last_sha"),
+  hasRule: boolean("has_rule").notNull().default(false),
+  hasHook: boolean("has_hook").notNull().default(false),
+  syncedAt: timestamp("synced_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const sessions = pgTable(
   "sessions",
   {
-    repo: text().notNull(),
+    repoId: bigint("repo_id", { mode: "number" }).notNull().references(() => repos.id, { onDelete: "cascade" }),
     file: text().notNull(),
+    blobSha: text("blob_sha"),
     title: text().notNull(),
     date: timestamp({ mode: "string" }).notNull(),
     summary: text().notNull(),
@@ -23,7 +37,68 @@ export const sessions = pgTable(
     sessionId: text("session_id"),
     body: text().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.repo, t.file] }), index("sessions_date").on(t.date)],
+  (t) => [primaryKey({ columns: [t.repoId, t.file] }), index("sessions_date").on(t.date)],
 );
 
 export type SessionRow = typeof sessions.$inferSelect;
+
+// --- The GitHub App credentials, encrypted. ---
+
+export const appConfig = pgTable("app_config", {
+  id: integer().primaryKey(),
+  sealed: text().notNull(),
+});
+
+// --- Sign-in (Better Auth). ---
+
+const time = (name: string) => timestamp(name, { withTimezone: true });
+const created = () => time("created_at").notNull().defaultNow();
+const updated = () => time("updated_at").notNull().defaultNow();
+
+export const user = pgTable("user", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  email: text().notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text(),
+  createdAt: created(),
+  updatedAt: updated(),
+});
+
+const userId = () => text("user_id").notNull().references(() => user.id, { onDelete: "cascade" });
+
+export const session = pgTable("session", {
+  id: text().primaryKey(),
+  token: text().notNull().unique(),
+  expiresAt: time("expires_at").notNull(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  userId: userId(),
+  createdAt: created(),
+  updatedAt: updated(),
+});
+
+export const account = pgTable("account", {
+  id: text().primaryKey(),
+  accountId: text("account_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  userId: userId(),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  idToken: text("id_token"),
+  accessTokenExpiresAt: time("access_token_expires_at"),
+  refreshTokenExpiresAt: time("refresh_token_expires_at"),
+  scope: text(),
+  password: text(),
+  createdAt: created(),
+  updatedAt: updated(),
+});
+
+export const verification = pgTable("verification", {
+  id: text().primaryKey(),
+  identifier: text().notNull(),
+  value: text().notNull(),
+  expiresAt: time("expires_at").notNull(),
+  createdAt: created(),
+  updatedAt: updated(),
+});

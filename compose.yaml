@@ -1,5 +1,19 @@
-# Development database. The app container joins this file in milestone 3.
+# `docker compose up` runs Lior. It needs LIOR_SECRET (openssl rand -hex 32) in a .env file here.
+# For development, `pnpm db:up` starts only the database.
 services:
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://lior:lior@db:5432/lior
+      LIOR_SECRET: ${LIOR_SECRET:-}
+      LIOR_URL: ${LIOR_URL:-http://localhost:3000}
+      LIOR_SYNC_MINUTES: ${LIOR_SYNC_MINUTES:-60}
+    ports:
+      - "127.0.0.1:${LIOR_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
   db:
     image: postgres:17-alpine
     environment:

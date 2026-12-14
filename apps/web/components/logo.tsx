@@ -1,7 +1,7 @@
 /** "Lior" wordmark with antennae on the o. Drawn as paths so it does not depend on a font. */
 export function Logo() {
   return (
-    <svg width="68" height="36" viewBox="0 0 76 40" fill="none" role="img" aria-label="Lior" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="50" height="26" viewBox="0 0 76 40" fill="none" role="img" aria-label="Lior" strokeLinecap="round" strokeLinejoin="round">
       <g stroke="var(--heading)" strokeWidth="5.500">
         <path d="M5 11v24h11" />
         <path d="M27 22v13" />

@@ -5,12 +5,28 @@ Open this folder in Claude Code (`cd ~/codes/lior && claude`). CLAUDE.md loads a
 
 Stack and build plan: [docs/04-tech-stack.md](docs/04-tech-stack.md). Licence: [Apache-2.0](LICENSE).
 
-## Run it locally
-Needs Node 24, pnpm and Docker. There is no sign-in yet, so run it only on your own machine.
+## Install
+Needs Docker.
+
+```
+echo "LIOR_SECRET=$(openssl rand -hex 32)" > .env
+docker compose up -d
+docker compose logs app          # shows the setup code
+```
+
+Open http://localhost:3000/setup and follow the steps to connect GitHub. If port 3000 is taken, set `LIOR_PORT` and `LIOR_URL` in `.env` (for development, `pnpm dev --port 3005` with a matching `LIOR_URL`). Set `LIOR_URL` in `.env` if people reach Lior at another address; with a public `https` address, pushes show up within moments.
+
+To disconnect GitHub and set up again: `docker compose exec db psql -U lior -c "delete from app_config"`, then restart.
+
+## Develop
+Needs Node 24, pnpm and Docker.
 
 ```
 pnpm install
-cp apps/web/.env.example apps/web/.env.local   # set LIOR_LOCAL_REPOS
+cp apps/web/.env.example apps/web/.env.local   # set LIOR_SECRET
 pnpm db:up
 pnpm dev                                       # http://localhost:3000
+pnpm test && pnpm typecheck
 ```
+
+To try it without GitHub, set `LIOR_LOCAL_MODE=1` and `LIOR_LOCAL_REPOS`. That mode has no sign-in, so keep it on your own computer.

@@ -6,7 +6,7 @@ Read this first. It hands over everything decided so far in a claude.ai project 
 Developers use Claude Code locally. Claude writes good documentation, but it is scattered across repos, and developers lose track of what their AI implemented, why, and what is still open. We are building a platform that keeps them in context.
 
 ## Where things stand
-- **Phase:** stack and build plan agreed; milestones 1 (parser, hooks) and 2 (timeline and session pages in `apps/web`) are done; next is milestone 3 in `docs/04-tech-stack.md`, which needs its design agreed first. No sign-in yet: local use only. Run the app with `pnpm db:up && pnpm dev`. Run `pnpm test` and `pnpm typecheck` (Node 24).
+- **Phase:** stack and build plan agreed; milestones 1 (parser, hooks) and 2 (timeline and session pages in `apps/web`) are done. Milestone 3 (GitHub App, sign-in, access filtering; `docs/05-github-and-sign-in.md`) is done and works against real GitHub. Next is search. Run the app with `pnpm db:up && pnpm dev`. Run `pnpm test` and `pnpm typecheck` (Node 24).
 - **Owner:** Julius. Rule from Julius: do not start building a new piece until its design details are agreed. Propose first, then build.
 - Read these, in order:
   1. `docs/01-design.md`: the agreed design (template, folder convention, CLAUDE.md rule, Stop hook, portal screens, decisions).
@@ -25,7 +25,7 @@ Developers use Claude Code locally. Claude writes good documentation, but it is 
 | Template body | What changed, Why, Decisions made, How to verify, Open questions (small changes: front matter only); YAML front matter incl. `goal`, `feature`, `files`, `pr`, `session_id` |
 | Enforcement | CLAUDE.md rule a SessionStart hook that records the starting state and gives Claude its session id, and a Stop hook that blocks ending a turn while this session changed code and has no doc (`stop_hook_active` prevents loops) |
 | Portal | Self-hosted Next.js app with Postgres; docs stay in GitHub and are copied for search |
-| Screens | Recent changes (timeline), Session doc, Search and filters, Feature map, Ask the docs, Repos and setup |
+| Screens | Recent changes (timeline), Session doc, Search and filters, Feature map, Ask the docs, Settings (was "Repos and setup") |
 | Build order | Milestones in `docs/04-tech-stack.md` |
 | Project | Side project, open source under Apache-2.0 |
 | Theme | Based on roova.africa: white, navy headings, lime fills, Nunito; light and dark switch (`design/theme/tokens.css`) |

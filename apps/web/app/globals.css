@@ -39,6 +39,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-
 @layer components {
   .card { @apply rounded-card border border-border bg-surface p-5; }
   .badge { @apply rounded-control bg-subtle px-2 py-0.5 text-xs font-medium; }
+  .button { @apply cursor-pointer rounded-control bg-accent px-4 py-2 font-semibold text-on-accent hover:brightness-95; }
+  .input { @apply rounded-control border border-border bg-surface px-3 py-2 font-normal; }
   .label { @apply text-xs font-semibold uppercase tracking-wide text-muted; }
   .prose { @apply space-y-3 break-words; }
   .prose ul { @apply list-disc space-y-1 pl-5; }

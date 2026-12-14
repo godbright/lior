@@ -89,3 +89,8 @@ describe("session hooks", { timeout: 30_000 }, () => {
     expect(git("diff", "--cached", "--name-only")).toBe("");
   });
 });
+
+it("this repo runs the same hooks it ships", () => {
+  const installed = fileURLToPath(new URL("../.claude", import.meta.url));
+  execFileSync("diff", ["-r", "-x", "settings.local.json", kit, installed]);
+});

@@ -4,6 +4,7 @@ import { pages, repos, sessions, type PageRow, type SessionRow } from "./db-sche
 import { docRow, MAX_DOC_BYTES } from "./doc-row.ts";
 import * as github from "./github.ts";
 import { isLibraryPath, MAX_PAGE_BYTES, MAX_PAGES, pageRow } from "./page-row.ts";
+import { usesPlugin } from "./plugin.ts";
 
 interface TreeEntry { path: string; mode: string; type: string; sha: string; size?: number }
 export type RepoRef = github.Repository & { installationId: number };
@@ -49,9 +50,9 @@ async function copyRepo(repo: RepoRef, token: string, sha: string | undefined) {
 
   const root = await tree(sha); // GitHub accepts a commit id here
   const docsFolder = root.find((e) => e.type === "tree" && e.path === "docs")?.sha;
-  const [sessionFiles, hooks, underDocs] = await Promise.all([
+  const [sessionFiles, claudeFolder, underDocs] = await Promise.all([
     tree(docsFolder).then((docs) => folder(docs, "ai")).then((ai) => folder(ai, "sessions")),
-    folder(root, ".claude").then((claude) => folder(claude, "hooks")),
+    folder(root, ".claude"),
     // Everything below docs/ in one call. GitHub cuts off only very large folders.
     docsFolder
       ? github.get<{ tree: TreeEntry[] }>(`${base}/trees/${docsFolder}?recursive=1`, token).then((r) => r.tree)
@@ -59,6 +60,9 @@ async function copyRepo(repo: RepoRef, token: string, sha: string | undefined) {
   ]);
   const docs = sessionFiles.filter((e) => e.path.endsWith(".md") && isRegularFile(e));
   const claude = root.find((e) => e.path === "CLAUDE.md" && isRegularFile(e));
+  const hooks = await folder(claudeFolder, "hooks");
+  const settings = claudeFolder.find((e) => e.path === "settings.json" && isRegularFile(e));
+  const plugin = settings ? usesPlugin(await blob(settings.sha)) : false;
 
   const known = new Map(
     (await db().select({ file: sessions.file, sha: sessions.blobSha }).from(sessions).where(eq(sessions.repoId, repo.id)))
@@ -100,8 +104,8 @@ async function copyRepo(repo: RepoRef, token: string, sha: string | undefined) {
     defaultBranch: repo.default_branch,
     lastSha: sha ?? null,
     pushedAt: repo.pushed_at ?? null,
-    hasRule: claude ? (await blob(claude.sha)).includes("## Session docs") : false,
-    hasHook: hooks.some((e) => e.path === "require-session-doc.sh"),
+    hasRule: plugin || (claude ? (await blob(claude.sha)).includes("## Session docs") : false),
+    hasHook: plugin || hooks.some((e) => e.path === "require-session-doc.sh"),
     syncedAt: new Date(),
   };
   await db().transaction(async (tx) => {

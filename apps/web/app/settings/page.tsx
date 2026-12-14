@@ -105,8 +105,8 @@ async function Repos({ viewer, local }: { viewer: Viewer; local: boolean }) {
         <h3 className="text-lg font-semibold">Set up a repo</h3>
         <ol className="space-y-3">
           {[
-            <>From Lior&apos;s <Code>starter-kit/</Code>, copy <Code>docs/ai/</Code> into the repo, and <Code>dot-claude/</Code> as <Code>.claude/</Code>.</>,
-            <>Add <Code>claude-md-rule.md</Code> to the repo&apos;s CLAUDE.md, then commit and push.</>,
+            <>Once per computer, in Claude Code: <Code>/plugin marketplace add godbright/lior</Code>, then <Code>/plugin install lior@lior</Code>.</>,
+            <>In the repo, run <Code>/lior:setup</Code>, then commit and push.</>,
             local ? <>Add the folder to <Code>LIOR_LOCAL_REPOS</Code> and restart.</> : <>Give the GitHub App access to the repo, then press Sync now.</>,
           ].map((step, i) => (
             <li key={i} className="flex gap-3">

@@ -1,0 +1,12 @@
+{
+  "name": "lior",
+  "owner": { "name": "godbright" },
+  "metadata": { "description": "Lior: keep track of what your coding agent changed, and why." },
+  "plugins": [
+    {
+      "name": "lior",
+      "source": "./starter-kit",
+      "description": "Writes a short doc for every coding session and briefs the next one on what is still open."
+    }
+  ]
+}

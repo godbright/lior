@@ -1,4 +1,15 @@
-# Starter kit: copy into a repo
+# Lior for your repo
+This folder is the Claude Code plugin. Install it, then switch it on in a repo:
+
+```
+/plugin marketplace add godbright/lior
+/plugin install lior@lior
+/lior:setup
+```
+
+## Or copy the files into the repo
+Teammates then get the hooks by pulling, with nothing to install.
+
 1. Copy `docs/ai/` into the repo root, and copy `dot-claude/` in as `.claude/` (merge `.claude/settings.json` if one exists).
 2. Append `claude-md-rule.md` to the repo's CLAUDE.md.
 3. Commit. Every developer's Claude Code now writes a session doc, and the Stop hook enforces it.

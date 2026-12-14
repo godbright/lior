@@ -57,6 +57,14 @@ describe("readRepo", () => {
     expect(rows).toHaveLength(1);
   });
 
+  it("counts the plugin as both hook and rule", async () => {
+    mkdirSync(join(root, ".claude"), { recursive: true });
+    writeFileSync(join(root, ".claude/settings.json"), '{"enabledPlugins":{"lior@lior":true}}');
+    expect(await readRepo(root, -1, "r")).toMatchObject({ hasHook: true, hasRule: true });
+    writeFileSync(join(root, ".claude/settings.json"), "{ not json");
+    expect(await readRepo(root, -1, "r")).toMatchObject({ hasHook: false, hasRule: false });
+  });
+
   it("is empty for a repo without docs, and throws for a missing repo", async () => {
     rmSync(join(root, "docs"), { recursive: true });
     expect(await readRepo(root, -1, "r")).toMatchObject({ rows: [], problems: [], hasHook: false, hasRule: false });

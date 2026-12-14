@@ -1,0 +1,8 @@
+{
+  "name": "lior",
+  "description": "Writes a short doc for every coding session and briefs the next one on what is still open.",
+  "author": { "name": "godbright" },
+  "homepage": "https://github.com/godbright/lior",
+  "repository": "https://github.com/godbright/lior",
+  "license": "Apache-2.0"
+}

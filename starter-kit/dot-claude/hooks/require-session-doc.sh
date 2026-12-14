@@ -11,6 +11,8 @@ sid=$(session_id "$input")
 [ -n "$sid" ] || exit 0
 
 start=$(cat "$(git rev-parse --git-path lior)/$sid" 2>/dev/null)
+# The plugin only judges sessions it saw start.
+[ -n "$start" ] || [ -z "$LIOR_NEEDS_SNAPSHOT" ] || exit 0
 # No snapshot (hook added mid-session): compare with the last commit.
 [ -n "$start" ] || start=$(git rev-parse --verify -q 'HEAD^{tree}' || git hash-object -t tree /dev/null)
 now=$(snapshot) || exit 0

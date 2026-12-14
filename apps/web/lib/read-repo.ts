@@ -3,6 +3,7 @@ import { join, sep } from "node:path";
 import type { PageRow, SessionRow } from "./db-schema.ts";
 import { docRow, MAX_DOC_BYTES, SESSIONS_DIR } from "./doc-row.ts";
 import { isLibraryPath, MAX_PAGE_BYTES, MAX_PAGES, pageRow } from "./page-row.ts";
+import { usesPlugin } from "./plugin.ts";
 
 /** A file's text, only if it is a regular file that really lives inside the repo. */
 async function inside(root: string, path: string): Promise<string | undefined> {
@@ -45,8 +46,9 @@ export async function readRepo(root: string, repoId: number, repo: string) {
   const problems: string[] = [];
   const realRoot = await realpath(root); // throws if the repo itself is missing
 
-  const hasHook = (await inside(realRoot, ".claude/hooks/require-session-doc.sh")) !== undefined;
-  const hasRule = (await inside(realRoot, "CLAUDE.md"))?.includes("## Session docs") ?? false;
+  const plugin = usesPlugin(await inside(realRoot, ".claude/settings.json"));
+  const hasHook = plugin || (await inside(realRoot, ".claude/hooks/require-session-doc.sh")) !== undefined;
+  const hasRule = plugin || ((await inside(realRoot, "CLAUDE.md"))?.includes("## Session docs") ?? false);
   const found = { rows, problems, hasHook, hasRule, pages: await library(realRoot, repoId) };
 
   let folder: string;

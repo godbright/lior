@@ -21,9 +21,9 @@ Claude Code writes good notes about its work, but they end up scattered across r
 ## How it works
 ```
 Claude Code session ──> docs/ai/sessions/*.md ──> GitHub ──> Lior ──> your browser
-   (starter kit hooks)      (committed with the code)        (copy in Postgres)
+   (plugin hooks)          (committed with the code)        (copy in Postgres)
 ```
-1. You add the [starter kit](#set-up-a-repo) to a repo: a rule for CLAUDE.md and a few Claude Code hooks.
+1. You [set up a repo](#set-up-a-repo) with the Claude Code plugin: a few hooks and a rule for Claude.
 2. When a session changes code, Claude writes a doc with what changed, why, the decisions, how to verify and the open questions. A Stop hook blocks the session from ending without one.
 3. You commit the doc with the code. Lior reads it from the repo's default branch.
 4. The next session in that repo starts with a short note of what earlier sessions left open.
@@ -59,9 +59,28 @@ The app listens on `127.0.0.1` only. To let others reach it, run a reverse proxy
 With a public `https` address at setup time, GitHub sends Lior a webhook on each push, so new docs appear within moments. Otherwise Lior re-syncs every hour and when you press **Sync now**.
 
 ## Set up a repo
-Do this in each repo you want session docs from. It needs `git` and `bash` (Git Bash on Windows) and Claude Code 2.x; `node` 18 or later adds the recorder and briefing.
+You need `git`, `bash` (Git Bash on Windows), `node` 18 or later and Claude Code 2.x. You do not need the Lior server for this: docs are written and the next session is briefed without it.
 
-From the repo's root, with `LIOR` set to where you cloned Lior:
+### As a plugin
+In Claude Code, once per computer:
+
+```
+/plugin marketplace add godbright/lior
+/plugin install lior@lior
+```
+
+Then in each repo you want session docs from:
+
+```
+/lior:setup
+```
+
+Commit what it added (`docs/ai/` and a line in `.claude/settings.json`), then start a new session. The plugin does nothing in repos that were not set up. CLAUDE.md is not edited.
+
+**Teammates** must install the plugin too, once per clone: `claude plugin marketplace add godbright/lior && claude plugin install lior@lior --scope project`. Until they do, no doc is required of them.
+
+### Copied into the repo (for teams)
+If everyone who pulls the repo should get the hooks with nothing to install, commit them instead. From the repo's root, with `LIOR` set to where you cloned Lior:
 
 ```
 LIOR=~/lior
@@ -71,9 +90,9 @@ cp -R "$LIOR/starter-kit/dot-claude/." .claude/
 cat "$LIOR/starter-kit/claude-md-rule.md" >> CLAUDE.md
 ```
 
-If the repo already has `.claude/settings.json`, don't let the copy replace it: merge the `hooks` section into yours by hand.
+If the repo already has `.claude/settings.json`, don't let the copy replace it: merge the `hooks` section into yours by hand. Commit, then start a new session. Where a repo has these copies, the plugin stands aside.
 
-Commit, then start a new Claude Code session so the hooks load. Every developer who pulls the repo gets the same behaviour. Settings > Repos in Lior shows which repos are ready. `/session-doc` writes or updates the current session's doc on demand.
+Either way, Settings > Repos in Lior shows which repos are ready, and `/session-doc` (`/lior:session-doc` with the plugin) writes or updates the current session's doc on demand.
 
 ### What gets recorded
 The hooks keep a log per session in `.git/lior/` on the developer's own computer: files edited and commands run, never command output. Likely secrets are masked. The log is never committed and is deleted after 30 days. It is used to mark a change as tested, partly tested or untested from the test runs it saw.
@@ -135,6 +154,7 @@ Keep your `.env` with the backup: without the same `LIOR_SECRET`, the stored key
 | A doc is missing | Check it is on the default branch, then press **Sync now** |
 | A repo is missing | Check the GitHub App is installed on it and that you can read it on GitHub |
 | No docs are written | Check the hooks were committed and start a new session; Claude Code 1.x does not run them |
+| The plugin seems to do nothing | Run `/lior:setup` in the repo, commit, and start a new session |
 | Port 3000 is taken | Set `LIOR_PORT` and `LIOR_URL` in `.env` |
 | Connect GitHub again (new address or secret) | `docker compose exec db psql -U lior -c "delete from app_config"`, then `docker compose restart app` and open `/setup` |
 
@@ -167,7 +187,7 @@ To try Lior without GitHub, set `LIOR_LOCAL_MODE=1` and `LIOR_LOCAL_REPOS` (comm
 | --- | --- |
 | `apps/web/` | The portal: Next.js, Drizzle and Postgres, Better Auth, Tailwind |
 | `packages/schema/` | The session doc parser |
-| `starter-kit/` | What a repo needs to produce docs |
+| `starter-kit/` | The plugin: what a repo needs to produce docs |
 | `tests/` | Parser and hook tests (app tests are in `apps/web/test/`) |
 | `docs/` | Design notes; start with [04-tech-stack.md](docs/04-tech-stack.md) |
 

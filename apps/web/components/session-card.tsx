@@ -17,7 +17,7 @@ export function SessionCard({ row, terms = [], showDay = false }: { row: Session
 
   return (
     <article className="card relative hover:bg-subtle">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted [&>.badge]:order-last [&>.badge]:ml-auto">
         <Badges row={row} />
         <Verified value={row.verified} />
         {showDay ? <span>{dayLabel(row.date)}{time && `, ${time}`}</span> : time && <span>{time}</span>}

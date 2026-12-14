@@ -7,7 +7,8 @@ const TITLES = { repo: "Repo", type: "Type", status: "Status", author: "Author",
 export function FilterRail({ path, filters, options }: { path: string; filters: Filters; options: Awaited<ReturnType<typeof facets>> }) {
   const filtered = Object.keys(filters).length > 0;
   return (
-    <aside aria-label="Filters" className="space-y-5">
+    // Beside the list it stays put, and scrolls by itself if it is taller than the screen.
+    <aside aria-label="Filters" className="space-y-5 md:sticky md:-ml-3 md:pl-3 md:top-4 md:max-h-[calc(100dvh-2rem)] md:self-start md:overflow-y-auto">
       {filtered && <Link href="/" className="block text-link underline">{filters.q ? "Clear search and filters" : "Clear filters"}</Link>}
       {FILTERS.map((key) => options[key].length > 0 && (
         <div key={key}>

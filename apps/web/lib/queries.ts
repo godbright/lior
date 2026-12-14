@@ -50,7 +50,7 @@ export interface FileView {
 }
 export type Item = ({ kind: "session" } & SessionView) | ({ kind: "file" } & FileView);
 
-/** Sessions and repo files in one list, newest first. */
+/** Sessions and repo files in one list, newest first: the first `page` screens' worth. */
 export async function timeline(allowed: number[], filters: Filters, page: number) {
   const upTo = page * PAGE_SIZE + 1;
   const [written, files] = await Promise.all([
@@ -69,8 +69,7 @@ export async function timeline(allowed: number[], filters: Filters, page: number
   ];
   // Both are "YYYY-MM-DD HH:MM:SS". The sort keeps each query's order within a moment.
   all.sort((a, b) => b.date.localeCompare(a.date));
-  const start = (page - 1) * PAGE_SIZE;
-  return { rows: all.slice(start, start + PAGE_SIZE), hasMore: all.length > start + PAGE_SIZE };
+  return { rows: all.slice(0, page * PAGE_SIZE), hasMore: all.length > page * PAGE_SIZE };
 }
 
 export async function countMatches(allowed: number[], filters: Filters) {

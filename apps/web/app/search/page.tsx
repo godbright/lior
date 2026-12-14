@@ -1,11 +1,10 @@
-import Link from "next/link";
 import { FilterRail } from "@/components/filter-rail";
-import { SessionCard } from "@/components/session-card";
+import { LoadMore } from "@/components/load-more";
+import { Timeline } from "@/components/timeline";
 import { requireViewer } from "@/lib/access";
 import { filterHref, readParams, type SearchParams } from "@/lib/filter-params";
 import { countMatches, facets, timeline } from "@/lib/queries";
 import { searchTerms } from "@/lib/search";
-import { FileRow } from "@/components/file-row";
 
 export const dynamic = "force-dynamic";
 
@@ -34,15 +33,8 @@ export default async function Search({ searchParams }: { searchParams: SearchPar
           </p>
         </div>
         {problem && <p className="card text-warning">{problem}</p>}
-        {rows.map((row) => row.kind === "session"
-          ? <SessionCard key={`${row.repoId}/${row.file}`} row={row} terms={terms} showDay />
-          : <FileRow key={`${row.repoId}:${row.path}`} file={row} terms={terms} showDay />)}
-        {(page > 1 || hasMore) && (
-          <div className="flex justify-between">
-            {page > 1 ? <Link href={filterHref("/search", filters, page - 1)} className="text-link">← Newer</Link> : <span />}
-            {hasMore && <Link href={filterHref("/search", filters, page + 1)} className="text-link">Older →</Link>}
-          </div>
-        )}
+        <Timeline rows={rows} terms={terms} />
+        <LoadMore href={hasMore ? filterHref("/search", filters, page + 1) : undefined} />
         <div className="card text-sm text-muted">
           <p className="font-semibold text-heading">Search tips</p>
           <p>Type a path such as <code className="font-mono">api/billing</code> to find every doc that mentions it.</p>

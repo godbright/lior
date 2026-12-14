@@ -1,0 +1,20 @@
+/* Graphite theme: the single place for colours and fonts. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f8fa, #0e1116);
+  --surface: light-dark(#ffffff, #161a22);
+  --subtle: light-dark(#eef0f4, #1f2530);
+  --border: light-dark(#dde1e8, #2c3341);
+  --text: light-dark(#171a21, #e6e9ef);
+  --muted: light-dark(#555d6d, #9aa3b2);
+  --accent: light-dark(#4f46e5, #949cff);
+  --on-accent: light-dark(#ffffff, #0e1116);
+  --link: light-dark(#4338ca, #abb2ff);
+  --success: light-dark(#146c3c, #5cd68d);
+  --warning: light-dark(#855600, #e8b04a);
+  --danger: light-dark(#b4232f, #ff8a93);
+  --radius-card: 10px;
+  --radius-control: 6px;
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI docs timeline</title>
+<meta name="claude:search" content="A prototype portal that shows the documentation Claude Code writes for each coding session as a searchable timeline. Developers filter sessions by type, status, author and tag, search titles, summaries and file paths, and open a doc to read what changed, why, how to verify it and the open follow-ups. Laid out like a changelog or activity feed with a sidebar of filters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#5a6268,#9aa8b0);
+--panel:light-dark(#e3ecf0,#18252c);--rule:light-dark(#d3dde2,#26353d);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb8d4);
+--card:light-dark(#fff,#142026);--hl:light-dark(#ffe58a,#6b5a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+a{color:var(--slate)}
+button,input{font:inherit;color:inherit}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+header{border-bottom:1px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+.bar{max-width:1240px;margin:0 auto;padding:12px max(16px,3vw);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tab{background:var(--red);color:#fff;font-weight:600;padding:6px 10px;font-size:14px;border-radius:2px}
+.repo{font-family:"Source Serif 4",Georgia,serif;font-size:22px;font-weight:600}
+.repo small{font:400 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+#q{flex:1 1 260px;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--card);font-size:16px}
+#q:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:20px max(16px,3vw) 60px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}aside{order:0}}
+aside h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:18px 0 8px}
+aside h3:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--card);border-radius:20px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip span{color:var(--mute);margin-left:4px}.chip[aria-pressed=true] span{color:inherit;opacity:.7}
+#clear{margin-top:16px;background:none;border:0;color:var(--slate);cursor:pointer;padding:8px 0;min-height:44px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:24px}
+.stat{padding:14px 12px 12px 0;background:none;border:0;text-align:left;cursor:default}
+.stat+.stat{border-left:1px solid var(--rule);padding-left:14px}
+.stat b{display:block;font:600 clamp(28px,4vw,40px)/1 "Source Serif 4",Georgia,serif}
+.stat small{color:var(--mute);font-size:14px}
+button.stat{cursor:pointer}button.stat b{color:var(--red)}
+.day{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;margin-bottom:8px}
+@media(max-width:560px){.day{grid-template-columns:minmax(0,1fr);gap:4px}}
+.dlabel{font-weight:600;font-size:14px;padding-top:14px;color:var(--mute)}
+.dlabel b{display:block;color:var(--ink);font:600 20px "Source Serif 4",Georgia,serif}
+.entries{border-left:2px solid var(--rule);padding-left:18px}
+@media(max-width:560px){.entries{border-left:0;padding-left:0}}
+.entry{position:relative;display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin:10px 0}
+.entry::before{content:"";position:absolute;left:-26px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--slate)}
+.entry.st-partial::before{border-color:var(--red)}
+@media(max-width:560px){.entry::before{display:none}}
+.entry:hover{border-color:var(--slate)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--mute)}
+.badge{font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px;background:var(--panel);color:var(--ink)}
+.b-feature{background:var(--slate);color:#fff}.b-fix{background:var(--red);color:#fff}
+.b-partial{border:1px solid var(--red);background:none;color:var(--red)}.b-abandoned{border:1px solid var(--mute);background:none}
+.entry h2{font-size:21px;margin:6px 0 4px}
+.entry p{margin:0 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:13px;color:var(--slate)}
+mark{background:var(--hl);color:inherit;border-radius:2px}
+.empty{padding:40px 0;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:28px}
+/* doc view */
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500}
+.dochead{border-top:3px solid var(--ink);padding-top:16px;margin-bottom:20px}
+.dochead h1{font-size:clamp(30px,4.5vw,46px);margin:8px 0 10px}
+.dochead .sum{font-size:19px;margin:0 0 14px;max-width:62ch}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;background:var(--panel);padding:14px 16px;border-radius:6px;font-size:14px}
+.kv div span{display:block;color:var(--mute);font-size:13px}
+.docgrid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:32px;margin-top:24px}
+@media(max-width:1000px){.docgrid{grid-template-columns:minmax(0,1fr)}}
+.body h2{font-size:24px;margin:26px 0 8px;padding-top:12px;border-top:1px solid var(--rule)}
+.body h2:first-child{margin-top:0}
+.body p,.body li{max-width:68ch}
+.body pre{background:var(--panel);padding:12px;border-radius:6px}
+.side{align-self:start;position:sticky;top:90px}
+@media(max-width:1000px){.side{position:static}}
+.box{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin-bottom:16px;background:var(--card)}
+.box h3{font:600 14px Inter,sans-serif;margin:0 0 8px}
+.box.open{border-color:var(--red)}.box.open h3{color:var(--red)}
+.box ul{margin:0;padding-left:18px}.box li{margin:4px 0;font-size:15px}
+.files li{list-style:none;margin-left:-18px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}
+.pn a{border:1px solid var(--rule);border-radius:8px;padding:12px;text-decoration:none;color:inherit;font-size:15px}
+.pn a span{display:block;font-size:13px;color:var(--mute)}
+.pn a:last-child{text-align:right}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--rule);border-radius:3px;padding:1px 5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <span class="tab">AI docs</span>
+  <span class="repo">acme-billing<small id="count"></small></span>
+  <input id="q" type="search" placeholder="Search titles, summaries, files, tags" aria-label="Search docs" autocomplete="off">
+  <kbd>/</kbd>
+</div></header>
+<main>
+  <aside id="rail" aria-label="Filters"></aside>
+  <section id="view" aria-live="polite"></section>
+</main>
+<script>
+{
+const RAW = [
+`---
+title: Add CSV export to the invoices page
+date: 2026-12-14T09:30
+summary: Users can export the filtered invoice list as CSV straight from the invoices page.
+goal: Finance asked for a monthly export without going through support.
+author: Amara Okafor
+type: feature
+status: done
+tags: [invoices, export]
+areas: [api, web]
+files: [api/invoices/export.ts, api/invoices/routes.ts, web/pages/invoices.tsx, web/components/ExportButton.tsx, api/invoices/export.test.ts]
+branch: feat/invoice-export
+pr: 412
+---
+## What changed
+- New endpoint \`GET /invoices/export.csv\` that takes the same filters as the list endpoint.
+- Export button on the invoices page; it passes the current filters and downloads the file.
+- Amounts are written in minor units plus a currency column, so spreadsheets do not round them.
+
+## Why (decisions and trade-offs)
+- Streamed the CSV row by row instead of building it in memory, because some tenants have 200k+ invoices.
+- Reused the list query builder rather than a second query, so filters can never drift apart.
+- Chose CSV over XLSX: finance imports into their own tool, and CSV needs no new dependency.
+
+## Files touched
+See the files list. The query builder in \`api/invoices/query.ts\` was read but not changed.
+
+## How to verify
+1. Run \`pnpm test api/invoices\`.
+2. Open /invoices, filter to last month, click Export, open the file in a spreadsheet.
+
+## Open questions and follow-ups
+- Should exports above 50k rows be emailed instead of downloaded?
+- Finance may want a scheduled monthly export; not built.
+
+## Notes for the next session
+The export reuses \`buildInvoiceQuery\`. Any new filter added there shows up in the export automatically.`,
+
+`---
+title: Fix login redirect loop after session expiry
+date: 2026-12-13T16:42
+summary: Expired sessions now go to the login page once instead of bouncing between /login and /dashboard.
+goal: Support reported users stuck in a redirect loop on Monday mornings.
+author: Tobi Adeyemi
+type: fix
+status: done
+tags: [auth, sessions]
+areas: [web]
+files: [web/middleware/auth.ts, web/lib/session.ts, web/middleware/auth.test.ts]
+branch: fix/login-loop
+pr: 409
+---
+## What changed
+- The auth middleware now clears the expired cookie before redirecting to /login.
+- /login no longer redirects logged-in users when the session check returns "expired".
+
+## Why (decisions and trade-offs)
+- Root cause: the expired cookie was still present, so /login treated the user as logged in and sent them back.
+- Fixed in middleware rather than on the client so every route gets it.
+
+## Files touched
+See the files list.
+
+## How to verify
+1. Run \`pnpm test web/middleware\`.
+2. Log in, set the session cookie expiry to the past in dev tools, reload /dashboard. You should land on /login once.
+
+## Open questions and follow-ups
+None
+
+## Notes for the next session
+Session expiry is 7 days; the refresh token flow is not affected by this change.`,
+
+`---
+title: Spike: Stripe webhook retries
+date: 2026-12-13T11:05
+summary: Explored how to make webhook handling idempotent; wrote a plan but changed no production code.
+goal: Duplicate payment events created double credits twice last month.
+author: Lena Fischer
+type: spike
+status: partial
+tags: [payments, stripe, webhooks]
+areas: [api]
+files: [docs/ai/plans/webhook-idempotency.md]
+branch: spike/webhook-retries
+---
+## What changed
+- Wrote a plan in \`docs/ai/plans/webhook-idempotency.md\` covering an events table keyed by Stripe event id.
+- No production code changed.
+
+## Why (decisions and trade-offs)
+- Considered a Redis lock; rejected because a crash between lock and write still double-processes.
+- A unique index on the event id in Postgres gives exactly-once processing with the existing transaction.
+
+## Files touched
+Only the plan document.
+
+## How to verify
+Read the plan; no code to test yet.
+
+## Open questions and follow-ups
+- How long do we keep processed event ids? Proposed 90 days.
+- Need someone with Stripe dashboard access to confirm the retry schedule.
+- Backfill: do we de-duplicate last month's double credits by hand?
+
+## Notes for the next session
+Start from the plan's "Migration" section. The handler lives in \`api/payments/webhooks.ts\`.`,
+
+`---
+title: Refactor billing cycle calculation into one module
+date: 2026-12-12T14:20
+summary: Moved three copies of billing period math into billing/cycle.ts with tests for month ends and leap years.
+goal: A bug fixed in one copy last week was still present in the other two.
+author: Amara Okafor
+type: refactor
+status: done
+tags: [billing, tech-debt]
+areas: [api, jobs]
+files: [api/billing/cycle.ts, api/billing/cycle.test.ts, api/billing/invoice-run.ts, jobs/renewals.ts, api/subscriptions/preview.ts]
+branch: refactor/billing-cycle
+pr: 405
+---
+## What changed
+- New \`api/billing/cycle.ts\` with \`nextPeriod\`, \`prorate\` and \`periodContaining\`.
+- The invoice run, renewals job and subscription preview now call it.
+
+## Why (decisions and trade-offs)
+- Anchor-day logic follows Stripe's: a 31st anchor becomes the last day of shorter months.
+- Kept function signatures pure (no DB access) so they are easy to test.
+
+## Files touched
+See the files list.
+
+## How to verify
+Run \`pnpm test api/billing\`. 24 new cases cover Jan 31, Feb 28/29 and DST changes.
+
+## Open questions and follow-ups
+- Annual plans with a Feb 29 anchor: confirm with product that Feb 28 is right in non-leap years.
+
+## Notes for the next session
+Anything that computes billing dates should import from \`cycle.ts\`. A lint rule to enforce this was not added.`,
+
+`---
+title: Add rate limiting to the public API
+date: 2026-12-11T10:15
+summary: Public API keys are limited to 100 requests per minute, with standard rate limit headers.
+goal: One customer's script took the API down for 4 minutes on Tuesday.
+author: Tobi Adeyemi
+type: feature
+status: done
+tags: [api, security]
+areas: [api]
+files: [api/middleware/rateLimit.ts, api/server.ts, api/middleware/rateLimit.test.ts, docs/api/limits.md]
+branch: feat/rate-limit
+pr: 401
+---
+## What changed
+- Token bucket limiter per API key, stored in Redis, 100 requests per minute with a burst of 20.
+- Responses carry \`RateLimit-Limit\`, \`RateLimit-Remaining\` and \`Retry-After\`.
+- Public docs page for the limits.
+
+## Why (decisions and trade-offs)
+- Per key, not per IP, because several customers call from shared egress IPs.
+- If Redis is down the limiter fails open, so a Redis outage does not become an API outage.
+
+## Files touched
+See the files list.
+
+## How to verify
+1. \`pnpm test api/middleware\`.
+2. Locally, run \`scripts/hammer.sh\` and watch for 429s after the 120th request.
+
+## Open questions and follow-ups
+- Do enterprise plans need a higher limit? The limit is a single constant for now.
+
+## Notes for the next session
+The limit lives in \`RATE_LIMIT_PER_MIN\` in \`api/config.ts\`.`,
+
+`---
+title: Upgrade to Node 22 and fix test warnings
+date: 2026-12-10T17:30
+summary: Moved CI and local dev to Node 22 and cleared 31 deprecation warnings in the test run.
+author: Lena Fischer
+type: chore
+status: done
+tags: [tooling, ci]
+areas: [ci, api, web]
+files: [.nvmrc, .github/workflows/ci.yml, package.json, api/lib/crypto.ts, web/vitest.config.ts]
+branch: chore/node-22
+pr: 398
+---
+## What changed
+- \`.nvmrc\` and CI now use Node 22.
+- Replaced deprecated \`crypto.createCipher\` with \`createCipheriv\` in \`api/lib/crypto.ts\`.
+- Vitest config updated for the new pool option.
+
+## Why (decisions and trade-offs)
+- Node 18 reaches end of life; staying would block the next Next.js upgrade.
+
+## Files touched
+See the files list.
+
+## How to verify
+\`nvm use && pnpm i && pnpm test\` runs clean with no warnings.
+
+## Open questions and follow-ups
+None
+
+## Notes for the next session
+Encrypted values written before this change still decrypt; there is a test for it.`,
+
+`---
+title: Customer portal: show upcoming invoice
+date: 2026-12-10T09:50
+summary: Customers see their next invoice amount and date on the billing page, using the subscription preview.
+goal: Fewer "how much will I pay" tickets.
+author: Amara Okafor
+type: feature
+status: partial
+tags: [portal, invoices]
+areas: [web, api]
+files: [web/pages/portal/billing.tsx, web/components/UpcomingInvoice.tsx, api/subscriptions/preview.ts]
+branch: feat/upcoming-invoice
+---
+## What changed
+- Upcoming invoice card on the portal billing page with amount, date and line items.
+- Preview endpoint now returns line items, not just the total.
+
+## Why (decisions and trade-offs)
+- Reused the existing preview endpoint instead of calling Stripe from the browser.
+
+## Files touched
+See the files list.
+
+## How to verify
+Log in as the seeded customer \`demo@acme.test\` and open Billing.
+
+## Open questions and follow-ups
+- Tax lines are missing for EU customers; the preview does not compute VAT yet.
+- Design asked for a "why did this change" explanation; not built.
+
+## Notes for the next session
+Not merged. The branch is pushed; VAT is the blocker.`,
+
+`---
+title: Fix rounding in prorated credits
+date: 2026-12-09T15:10
+summary: Prorated credits now round half to even per line, matching Stripe, which removes 1-cent mismatches.
+goal: Accounting found 1-cent differences between our invoices and Stripe's.
+author: Tobi Adeyemi
+type: fix
+status: done
+tags: [billing, payments]
+areas: [api]
+files: [api/billing/prorate.ts, api/billing/prorate.test.ts]
+branch: fix/proration-rounding
+pr: 395
+---
+## What changed
+- Proration rounds each line half to even instead of rounding the total once.
+
+## Why (decisions and trade-offs)
+- Matching Stripe line by line is what makes reconciliation exact; the total-only approach drifted.
+
+## Files touched
+See the files list.
+
+## How to verify
+\`pnpm test api/billing/prorate\`; the regression case is the invoice from ticket SUP-2231.
+
+## Open questions and follow-ups
+- Past invoices with the 1-cent drift were not corrected.
+
+## Notes for the next session
+This logic later moved into \`cycle.ts\` (see the billing cycle refactor).`,
+
+`---
+title: Try a GraphQL layer for the portal
+date: 2026-12-08T13:00
+summary: Prototyped a GraphQL gateway for the customer portal and dropped it; REST plus a typed client is enough.
+author: Lena Fischer
+type: spike
+status: abandoned
+tags: [portal, architecture]
+areas: [web]
+files: [docs/ai/plans/graphql-portal.md]
+branch: spike/graphql
+---
+## What changed
+- Nothing merged. Findings written to \`docs/ai/plans/graphql-portal.md\`.
+
+## Why (decisions and trade-offs)
+- The portal makes 6 calls per page; GraphQL saved about 40 ms but added a schema to maintain.
+- A generated TypeScript client from the OpenAPI spec gives the same type safety.
+
+## Files touched
+Only the findings document.
+
+## How to verify
+Not applicable.
+
+## Open questions and follow-ups
+None
+
+## Notes for the next session
+If this comes up again, read the findings first.`,
+
+`---
+title: Generate OpenAPI client for the web app
+date: 2026-12-08T16:40
+summary: The web app now calls the API through a client generated from the OpenAPI spec, with types.
+author: Lena Fischer
+type: feature
+status: done
+tags: [api, tooling, portal]
+areas: [web, api]
+files: [api/openapi.yaml, web/lib/api-client.ts, package.json, web/pages/portal/billing.tsx]
+branch: feat/openapi-client
+pr: 392
+---
+## What changed
+- \`pnpm gen:client\` builds \`web/lib/api-client.ts\` from \`api/openapi.yaml\`.
+- The portal billing page uses the generated client.
+
+## Why (decisions and trade-offs)
+- Follows from the GraphQL spike: types without a new layer.
+
+## Files touched
+See the files list.
+
+## How to verify
+\`pnpm gen:client && pnpm typecheck\`.
+
+## Open questions and follow-ups
+- Should CI fail when the generated client is out of date?
+
+## Notes for the next session
+Other pages still use hand-written fetch calls; migrate them as they are touched.`,
+
+`---
+title: Add audit log for admin actions
+date: 2026-12-05T11:25
+summary: Refunds, plan changes and user role changes made by admins are recorded with who, what and when.
+goal: Needed for the SOC 2 review in January.
+author: Tobi Adeyemi
+type: feature
+status: done
+tags: [security, admin, compliance]
+areas: [api, db]
+files: [db/migrations/0042_audit_log.sql, api/audit/log.ts, api/admin/refunds.ts, api/admin/plans.ts, api/admin/users.ts, api/audit/log.test.ts]
+branch: feat/audit-log
+pr: 388
+---
+## What changed
+- New \`audit_log\` table and an \`audit()\` helper.
+- Refund, plan change and role change handlers write an entry in the same transaction.
+
+## Why (decisions and trade-offs)
+- Same transaction so an action can never succeed without its log entry.
+- Stored the before and after values as JSON rather than a diff, which is simpler to read back.
+
+## Files touched
+See the files list.
+
+## How to verify
+\`pnpm db:migrate && pnpm test api/audit\`.
+
+## Open questions and follow-ups
+- Retention period not decided; compliance to confirm.
+- No UI to browse the log yet.
+
+## Notes for the next session
+Every new admin endpoint should call \`audit()\`. Consider a lint rule.`,
+
+`---
+title: Document the local setup for new developers
+date: 2026-12-04T10:00
+summary: Rewrote the README setup section and added a seed script so a new laptop runs the app in about 10 minutes.
+author: Amara Okafor
+type: docs
+status: done
+tags: [onboarding, tooling]
+areas: [docs, scripts]
+files: [README.md, scripts/seed.ts, docker-compose.yml]
+branch: docs/setup
+pr: 384
+---
+## What changed
+- README setup steps rewritten and tested on a clean machine.
+- \`pnpm seed\` creates a demo tenant, customer and 30 invoices.
+
+## Why (decisions and trade-offs)
+- Postgres and Redis run in Docker; the app runs on the host for fast reloads.
+
+## Files touched
+See the files list.
+
+## How to verify
+Follow the README on a fresh clone.
+
+## Open questions and follow-ups
+None
+
+## Notes for the next session
+The seeded customer login is \`demo@acme.test\` with password \`demo\` (local only).`
+];
+
+// --- tiny front matter + markdown parsing ---
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parse(src, i){
+  const m = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const fm = {};
+  for (const line of m[1].split('\n')){
+    const k = line.indexOf(':'); if (k < 0) continue;
+    const key = line.slice(0,k).trim(); let v = line.slice(k+1).trim();
+    if (v.startsWith('[')) v = v.slice(1,-1).split(',').map(x=>x.trim()).filter(Boolean);
+    fm[key] = v;
+  }
+  const sections = {};
+  m[2].split(/^## /m).filter(Boolean).forEach(s => { const n = s.indexOf('\n'); sections[s.slice(0,n).trim()] = s.slice(n+1).trim(); });
+  const [d,t] = fm.date.split('T'); const [Y,M,D] = d.split('-').map(Number); const [h,mi] = (t||'0:0').split(':').map(Number);
+  const slug = d + '-' + fm.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').split('-').slice(0,6).join('-');
+  const open = (sections['Open questions and follow-ups']||'').split('\n').filter(l=>l.startsWith('- ')).map(l=>l.slice(2));
+  return {...fm, tags:fm.tags||[], areas:fm.areas||[], files:fm.files||[], when:new Date(Y,M-1,D,h,mi), day:d, slug, sections, open, body:m[2]};
+}
+const DOCS = RAW.map(parse).sort((a,b)=>b.when-a.when);
+
+function inline(s){
+  return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+}
+function md(s){
+  const out=[]; let list=null;
+  for (const line of s.split('\n')){
+    const ul=line.match(/^- (.*)/), ol=line.match(/^\d+\. (.*)/);
+    if (ul||ol){ const tag = ul?'ul':'ol'; if (list!==tag){ if(list) out.push(`</${list}>`); out.push(`<${tag}>`); list=tag; } out.push(`<li>${inline((ul||ol)[1])}</li>`); continue; }
+    if (list){ out.push(`</${list}>`); list=null; }
+    if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+  }
+  if (list) out.push(`</${list}>`);
+  return out.join('');
+}
+
+// --- state ---
+const FACETS = [['type','Type'],['status','Status'],['author','Author'],['tags','Tags']];
+const state = {q:'', type:new Set(), status:new Set(), author:new Set(), tags:new Set(), openOnly:false};
+try { const s = JSON.parse(localStorage.getItem('aidocs-filters')||'null'); if (s){ for (const [k] of FACETS) state[k]=new Set(s[k]||[]); state.openOnly=!!s.openOnly; } } catch(e){}
+const save = () => { try { localStorage.setItem('aidocs-filters', JSON.stringify(Object.fromEntries([...FACETS.map(([k])=>[k,[...state[k]]]),['openOnly',state.openOnly]]))); } catch(e){} };
+
+const val = (d,k) => Array.isArray(d[k]) ? d[k] : [d[k]];
+function matchesQ(d){
+  if (!state.q) return true;
+  const hay = [d.title,d.summary,d.goal||'',d.author,d.body,...d.tags,...d.files].join(' ').toLowerCase();
+  return state.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
+}
+function matchesFacets(d, skip){
+  for (const [k] of FACETS){ if (k===skip || !state[k].size) continue; if (!val(d,k).some(v=>state[k].has(v))) return false; }
+  if (state.openOnly && !d.open.length) return false;
+  return true;
+}
+const filtered = () => DOCS.filter(d=>matchesQ(d)&&matchesFacets(d));
+
+function hl(text){
+  let h = esc(text);
+  for (const w of state.q.split(/\s+/).filter(x=>x.length>1)){
+    const re = new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[&<>"']/g,'')+')','gi');
+    h = h.replace(/>([^<]*)</g, x=>x).replace(re,'<mark>$1</mark>');
+  }
+  return h;
+}
+
+const $ = id => document.getElementById(id);
+const fmtDay = d => d.toLocaleDateString(undefined,{weekday:'short'});
+const fmtDate = d => d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const fmtTime = d => d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+
+function renderRail(){
+  const html = FACETS.map(([k,label])=>{
+    const counts = {};
+    DOCS.filter(d=>matchesQ(d)&&matchesFacets(d,k)).forEach(d=>val(d,k).forEach(v=>counts[v]=(counts[v]||0)+1));
+    const all = [...new Set(DOCS.flatMap(d=>val(d,k)))].sort((a,b)=>(counts[b]||0)-(counts[a]||0)||a.localeCompare(b));
+    return `<h3>${label}</h3><div class="chips">${all.map(v=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${state[k].has(v)}">${esc(v)}<span>${counts[v]||0}</span></button>`).join('')}</div>`;
+  }).join('');
+  const any = state.q || state.openOnly || FACETS.some(([k])=>state[k].size);
+  $('rail').innerHTML = html + (any ? '<button id="clear">Clear search and filters</button>' : '');
+}
+
+function renderTimeline(){
+  const list = filtered();
+  const latest = DOCS[0].when, weekAgo = new Date(latest - 7*864e5);
+  const week = DOCS.filter(d=>d.when>weekAgo);
+  const files = new Set(week.flatMap(d=>d.files)).size;
+  const openN = DOCS.reduce((n,d)=>n+d.open.length,0);
+  const days = [...new Set(list.map(d=>d.day))];
+  $('view').innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${week.length}</b><small>sessions in the last 7 days</small></div>
+      <div class="stat"><b>${files}</b><small>files touched in the last 7 days</small></div>
+      <button class="stat" id="openq" aria-pressed="${state.openOnly}"><b>${openN}</b><small>${state.openOnly?'showing docs with open follow-ups':'open follow-ups, click to filter'}</small></button>
+    </div>
+    ${days.length ? days.map(day=>{
+      const items = list.filter(d=>d.day===day); const w = items[0].when;
+      return `<div class="day"><div class="dlabel">${fmtDay(w)}<b>${fmtDate(w)}</b></div><div class="entries">${items.map(card).join('')}</div></div>`;
+    }).join('') : '<p class="empty">No sessions match. Try fewer words or clear the filters.</p>'}
+    <p class="note">Sample data: an invented billing app with three developers. In real use this page is built from docs/ai/sessions/*.md.</p>`;
+  $('count').textContent = list.length===DOCS.length ? `${DOCS.length} sessions` : `${list.length} of ${DOCS.length} sessions`;
+}
+function card(d){
+  const fileHit = state.q && d.files.filter(f=>state.q.toLowerCase().split(/\s+/).some(w=>w&&f.toLowerCase().includes(w)));
+  return `<a class="entry st-${esc(d.status)}" href="#doc-${d.slug}">
+    <div class="meta"><span class="badge b-${esc(d.type)}">${esc(d.type)}</span>${d.status!=='done'?`<span class="badge b-${esc(d.status)}">${esc(d.status)}</span>`:''}<span>${fmtTime(d.when)}</span><span>${esc(d.author)}</span><span>${d.files.length} file${d.files.length===1?'':'s'}</span>${d.open.length?`<span style="color:var(--red)">${d.open.length} open</span>`:''}${d.pr?`<span>PR #${esc(d.pr)}</span>`:''}</div>
+    <h2>${hl(d.title)}</h2><p>${hl(d.summary)}</p>
+    ${fileHit&&fileHit.length?`<p class="meta">${fileHit.map(f=>`<code>${hl(f)}</code>`).join(' ')}</p>`:''}
+    <div class="tags">${d.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div></a>`;
+}
+
+function renderDoc(d){
+  const i = DOCS.indexOf(d), newer = DOCS[i-1], older = DOCS[i+1];
+  const order = ['What changed','Why (decisions and trade-offs)','Files touched','How to verify','Notes for the next session'];
+  $('count').textContent = `${DOCS.length} sessions`;
+  $('view').innerHTML = `
+    <a class="back" href="#timeline">&larr; Timeline</a>
+    <div class="dochead">
+      <div class="meta"><span class="badge b-${esc(d.type)}">${esc(d.type)}</span><span class="badge b-${esc(d.status)}">${esc(d.status)}</span><span>${d.when.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, ${fmtTime(d.when)}</span></div>
+      <h1>${esc(d.title)}</h1>
+      <p class="sum">${esc(d.summary)}</p>
+      <div class="kv">
+        ${d.goal?`<div><span>Goal</span>${esc(d.goal)}</div>`:''}
+        <div><span>Author</span>${esc(d.author)}</div>
+        <div><span>Branch</span><code>${esc(d.branch||'none')}</code></div>
+        <div><span>Pull request</span>${d.pr?`<a href="#doc-${d.slug}">#${esc(d.pr)}</a>`:'Not opened'}</div>
+        <div><span>Areas</span>${d.areas.map(esc).join(', ')}</div>
+      </div>
+    </div>
+    <div class="docgrid">
+      <article class="body">${order.filter(h=>d.sections[h]).map(h=>`<h2>${esc(h)}</h2>${md(d.sections[h])}`).join('')}
+        <div class="pn">${older?`<a href="#doc-${older.slug}"><span>&larr; Earlier session</span>${esc(older.title)}</a>`:'<span></span>'}${newer?`<a href="#doc-${newer.slug}"><span>Later session &rarr;</span>${esc(newer.title)}</a>`:''}</div>
+      </article>
+      <div class="side">
+        <div class="box ${d.open.length?'open':''}"><h3>${d.open.length?`Open follow-ups (${d.open.length})`:'No open follow-ups'}</h3>${d.open.length?`<ul>${d.open.map(o=>`<li>${inline(o)}</li>`).join('')}</ul>`:''}</div>
+        <div class="box"><h3>Files touched (${d.files.length})</h3><ul class="files">${d.files.map(f=>`<li><code>${esc(f)}</code></li>`).join('')}</ul></div>
+        <div class="box"><h3>Tags</h3><div class="chips">${d.tags.map(t=>`<button class="chip" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div></div>
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+
+function route(){
+  const h = location.hash.slice(1);
+  const d = h.startsWith('doc-') && DOCS.find(x=>x.slug===h.slice(4));
+  if (d) renderDoc(d); else renderTimeline();
+  renderRail();
+}
+function refresh(){ save(); if (location.hash.startsWith('#doc-')) location.hash = 'timeline'; else { renderTimeline(); renderRail(); } }
+
+document.addEventListener('click', e=>{
+  const c = e.target.closest('.chip[data-k]');
+  if (c){ const s = state[c.dataset.k]; s.has(c.dataset.v)?s.delete(c.dataset.v):s.add(c.dataset.v); refresh(); return; }
+  const t = e.target.closest('.chip[data-tag]');
+  if (t){ for (const [k] of FACETS) state[k].clear(); state.tags.add(t.dataset.tag); refresh(); return; }
+  if (e.target.closest('#openq')){ state.openOnly=!state.openOnly; refresh(); return; }
+  if (e.target.closest('#clear')){ for (const [k] of FACETS) state[k].clear(); state.openOnly=false; state.q=''; $('q').value=''; refresh(); }
+});
+$('q').addEventListener('input', e=>{ state.q = e.target.value.trim(); refresh(); });
+document.addEventListener('keydown', e=>{ if (e.key==='/' && document.activeElement!==$('q')){ e.preventDefault(); $('q').focus(); } if (e.key==='Escape' && document.activeElement===$('q')){ $('q').value=''; state.q=''; refresh(); } });
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>

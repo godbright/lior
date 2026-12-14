@@ -1,0 +1,66 @@
+# Tech stack and build plan
+
+Dec 14, 2026. Lior is an open source (Apache-2.0), self-hosted side project. This replaces the "custom static site built in CI" plan in `01-design.md`.
+
+## Principles
+- Docs in each repo on GitHub are the source of truth. The database holds a searchable copy.
+- One command installs it: `docker compose up` (app + Postgres). No required outside services, no telemetry.
+- One process until there is a measured reason for more: no Redis, no separate API, no vector database.
+
+## Stack
+| Area | Choice | Note |
+| --- | --- | --- |
+| Runtime | Node 24 LTS, TypeScript, pnpm workspaces | |
+| App | Next.js 16 (App Router), React 19, `output: standalone` | UI and API in one codebase |
+| UI | Tailwind CSS 4, shadcn/ui components | Theme in `design/theme/tokens.css` |
+| Database | PostgreSQL, Drizzle ORM and migrations | Migrations run on start, so upgrades are one step |
+| Search | Postgres full-text search; `pg_trgm` for file paths | pgvector only if Ask needs it |
+| Sign-in | Better Auth with GitHub login | |
+| GitHub | GitHub App via `octokit`, set up with the manifest flow | Read-only: contents and metadata |
+| Sync | Push webhook handled directly, scheduled re-sync, "Sync now" button; no job queue | Re-sync covers missed webhooks and installs GitHub cannot reach |
+| Parsing | `yaml` + Zod | No front matter library that can execute code |
+| Markdown | `react-markdown`, raw HTML off | Doc content is untrusted |
+| Tests | Vitest; Playwright for the main screens | |
+| Ask the docs (later) | `@anthropic-ai/sdk`, the installer's own key, off by default | |
+| Hooks | Bash now; Node scripts for the flight recorder | |
+
+## Idle database
+Serverless Postgres such as Neon bills while awake, so an idle install must not query it.
+- No polling job queue.
+- The scheduled re-sync asks GitHub first, keeps the last synced commit in memory, and touches the database only when something changed.
+- Health checks do not query the database.
+
+## Layout
+    apps/web/         Next.js app (screens, API, sync worker)
+    packages/schema/  doc format: Zod schema and parser, shared with future CLI
+    starter-kit/      files a repo needs to produce docs
+
+## Access and privacy
+- Every query, including search and Ask, is filtered to the repos the signed-in user can read on GitHub.
+- Access lists are cached for minutes, not days.
+- Everything copied from git can be deleted and re-synced. Portal-only data (review ticks) needs backups.
+- Removing a repo or uninstalling the App deletes its copied docs.
+
+## Theme: Graphite
+Neutral greys with one indigo accent, light and dark following the system setting. Geist Sans for text and headings, JetBrains Mono for code and paths (both open font licences). Preview: `design/theme/preview.html`. The screen designs still define layout and copy; their Anthropic colours and fonts are not used.
+
+## Build plan
+| # | Milestone | Done when |
+| --- | --- | --- |
+| 1 | Doc format and starter kit | Parser has tests; hook works in a real repo |
+| 2 | Timeline and session doc, read from a local folder | Both screens render real docs from Postgres |
+| 3 | GitHub App, sign-in, access filtering | A user sees only their repos; required before any shared install |
+| 4 | Search and filters | Matches text, tags and paths |
+| 5 | Context loop (proposed, needs its own design) | See `02-ideas.md` |
+| 6 | Feature map | |
+| 7 | Ask the docs | Cites a source for each claim, or says it has none |
+
+## Milestone 1 details
+- `packages/schema`: parse a session doc; require `title`, `date`, `summary`; report bad docs without failing the sync.
+- Fix two gaps in the first hook (done; a SessionStart hook now snapshots the working tree):
+  - Any uncommitted session doc satisfies it, so a second session can finish without writing its own.
+  - The rule matches docs by `session_id`, but Claude is not given that id. The hook receives it and should pass it on and check for it.
+
+## Still open
+- Is logging prompts and commands acceptable? (milestone 5)
+- Terminal, editor or browser first? (milestone 5)

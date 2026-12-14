@@ -1,0 +1,47 @@
+# Lior: project context
+
+Read this first. It hands over everything decided so far in a claude.ai project thread (14 Dec 2026), so you can continue the work locally without asking again. The project is named **Lior** (earlier docs call it "AI docs platform").
+
+## The problem
+Developers use Claude Code locally. Claude writes good documentation, but it is scattered across repos, and developers lose track of what their AI implemented, why, and what is still open. We are building a platform that keeps them in context.
+
+## Where things stand
+- **Phase:** stack and build plan agreed; milestone 1 (parser in `packages/schema`, hooks in `starter-kit/`) is written; next is milestone 2 in `docs/04-tech-stack.md`. Run `pnpm test` and `pnpm typecheck` (Node 24).
+- **Owner:** Julius. Rule from Julius: do not start building a new piece until its design details are agreed. Propose first, then build.
+- Read these, in order:
+  1. `docs/01-design.md`: the agreed design (template, folder convention, CLAUDE.md rule, Stop hook, portal screens, decisions).
+  2. `docs/02-ideas.md`: deeper ideation on the "lost context" problem, with a recommendation.
+  3. `docs/03-screens.md`: the six designed screens and their content.
+  4. `docs/04-tech-stack.md`: the current stack and build plan. It overrides `01-design.md` where they differ.
+- Screen layout and copy (colours and fonts come from `design/theme/tokens.css`): `design/screens/*.dc.html`, also live at https://claude.ai/artifact/JTLDVVnMREtTowKrQeCnhh. These files are Claude Design markup (`<x-dc>`, `<sc-for>`, `{{holes}}`); read them for layout, copy and colours, do not serve them as-is.
+- `prototype-draft/index.html`: an early, working single-file prototype (timeline, doc view, search, filters) in an older red/white style. Useful for its parsing and filtering logic; restyle before reuse.
+- `starter-kit/`: the files a repo needs (the `.claude` files sit in `starter-kit/dot-claude/`, since remote tools cannot write `.claude` folders; rename it to `.claude` when copying into a repo) to produce docs (template, CLAUDE.md rule, Stop hook, /session-doc command). The hooks have automated tests (`tests/hook.test.ts`); not yet tried in a real Claude Code session.
+
+## Decisions already made
+| Topic | Decision |
+| --- | --- |
+| Grain | One doc per Claude Code session; the portal groups sessions by PR |
+| Storage | Docs committed to each repo under `docs/ai/sessions/YYYY-MM-DD-HHMM-<slug>.md` |
+| Template body | What changed, Why, Decisions made, Files touched, How to verify, Open questions; YAML front matter incl. `goal`, `feature`, `files`, `pr`, `session_id` |
+| Enforcement | CLAUDE.md rule a SessionStart hook that records the starting state and gives Claude its session id, and a Stop hook that blocks ending a turn while this session changed code and has no doc (`stop_hook_active` prevents loops) |
+| Portal | Self-hosted Next.js app with Postgres; docs stay in GitHub and are copied for search |
+| Screens | Recent changes (timeline), Session doc, Search and filters, Feature map, Ask the docs, Repos and setup |
+| Build order | Milestones in `docs/04-tech-stack.md` |
+| Project | Side project, open source under Apache-2.0 |
+| Theme | Graphite: neutral greys, indigo accent, light and dark (`design/theme/tokens.css`) |
+
+## Recommended next feature ("context loop", from docs/02-ideas.md)
+1. Session flight recorder: hooks log prompts, files edited, commands and test results per session; docs are generated from that log, not only self-reported.
+2. "Where was I?" briefing: a SessionStart hook injects the last sessions' open questions and unfinished work into context and prints a 5-line digest.
+3. Unverified changes queue: mark each change tested / partly / untested; a review inbox lists untested AI changes.
+Open questions for Julius before speccing: is logging prompts and commands acceptable (they may hold sensitive data; plan is to keep logs local in `.claude/`)? Where do developers mostly work: terminal, editor or browser?
+
+## Guesses still unconfirmed
+- `npx ai-docs init` / `ai-docs serve` are placeholder command names.
+- All sample data in the screens and prototype is invented (repos billing-api, web-app, auth-service; developers Amara, Tobi, Lena).
+
+## Links
+- Design doc: https://claude.ai/artifact/ScXmHgSRGy2hYRq6xnJsDj
+- Ideas doc: https://claude.ai/artifact/JQvdMkYYUK23mCmS9TvXRK
+- Screen designs: https://claude.ai/artifact/JTLDVVnMREtTowKrQeCnhh
+- Claude Code hooks reference: https://code.claude.com/docs/en/hooks

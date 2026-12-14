@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#141413}a:hover{color:#B4583A}
+.card{text-decoration:none;color:#141413;display:block}
+.card:hover{border-color:#D97757 !important}
+code{font-family:'Anthropic Mono', 'JetBrains Mono', 'SF Mono', Monaco, 'Courier New', monospace;font-size:13.5px;background:#F0EEE6;padding:1px 5px;border-radius:4px}
+mark{background:rgba(217,119,87,0.28);color:inherit;border-radius:2px;padding:0 1px}
+ul,ol{margin:0;padding-left:22px}li{margin:4px 0}
+</style>
+</helmet>
+<div style="background: #FAF9F5; color: #141413; font-family: 'Anthropic Sans', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100%">
+<header style="background: #FAF9F5; border-bottom: 1px solid rgba(31,30,29,0.15); padding: 10px 40px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3" fill="none" stroke="#141413" stroke-width="1.6"></rect><path d="M6 8h10M6 11.5h7M6 15h5" stroke="#D97757" stroke-width="1.6" stroke-linecap="round"></path></svg>
+    <span style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 22px; font-weight: 500">Lior</span>
+  </a>
+  <nav aria-label="Portal" style="display: flex; flex-wrap: wrap; gap: 2px"><a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #3D3D3A">Recent changes</a><a href="Features.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #3D3D3A">Feature map</a><a href="Ask.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #3D3D3A">Ask the docs</a><a href="Repos.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #3D3D3A">Repos and setup</a></nav>
+  <div style="flex: 1 1 280px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end">
+    <label for="repo-Search" style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: #5E5D59">Repo
+      <select id="repo-Search" style="font: inherit; font-size: 15px; color: #141413; background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 8px; min-height: 44px; padding: 0 10px"><option>All repos (3)</option><option>billing-api</option><option>web-app</option><option>auth-service</option></select>
+    </label>
+    <label for="q-Search" style="flex: 1 1 240px; max-width: 420px; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 8px; padding: 0 12px; min-height: 44px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5D59" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="q-Search" type="search" placeholder="Search docs, files, tags" style="border: 0; outline: none; font: inherit; font-size: 16px; flex: 1; background: transparent; color: #141413">
+      <span style="font-family: 'Anthropic Mono', 'JetBrains Mono', 'SF Mono', Monaco, 'Courier New', monospace; font-size: 12px; color: #5E5D59; border: 1px solid rgba(31,30,29,0.15); border-radius: 4px; padding: 1px 6px">/</span>
+    </label>
+  </div>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 32px 40px 64px; display: flex; flex-wrap: wrap; gap: 40px">
+  <aside aria-label="Filters" style="flex: 1 1 200px; max-width: 250px; display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 600; color: #5E5D59">Repo</div><div style="display: flex; flex-wrap: wrap; gap: 6px"><button style="border: 1px solid rgba(31,30,29,0.15); background: #FFFFFF; color: #141413; border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 14px; min-height: 36px">billing-api <span style="color: #5E5D59">2</span></button></div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 600; color: #5E5D59">Type</div><div style="display: flex; flex-wrap: wrap; gap: 6px"><button style="border: 1px solid rgba(31,30,29,0.15); background: #FFFFFF; color: #141413; border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 14px; min-height: 36px">spike <span style="color: #5E5D59">1</span></button><button style="border: 1px solid rgba(31,30,29,0.15); background: #FFFFFF; color: #141413; border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 14px; min-height: 36px">fix <span style="color: #5E5D59">1</span></button></div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 600; color: #5E5D59">Status</div><div style="display: flex; flex-wrap: wrap; gap: 6px"><button style="border: 1px solid rgba(31,30,29,0.15); background: #FFFFFF; color: #141413; border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 14px; min-height: 36px">done <span style="color: #5E5D59">1</span></button><button style="border: 1px solid rgba(31,30,29,0.15); background: #FFFFFF; color: #141413; border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 14px; min-height: 36px">partial <span style="color: #5E5D59">1</span></button></div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 600; color: #5E5D59">Tags</div><div style="display: flex; flex-wrap: wrap; gap: 6px"><button aria-pressed="true" style="border: 1px solid #141413; background: #141413; color: #FAF9F5; border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 14px; min-height: 36px">payments <span style="opacity: .75">2</span></button><button style="border: 1px solid rgba(31,30,29,0.15); background: #FFFFFF; color: #141413; border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 14px; min-height: 36px">billing <span style="color: #5E5D59">1</span></button><button style="border: 1px solid rgba(31,30,29,0.15); background: #FFFFFF; color: #141413; border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 14px; min-height: 36px">stripe <span style="color: #5E5D59">1</span></button></div></div><a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px">Clear search and filters</a></aside>
+  <main style="flex: 999 1 560px; min-width: 0">
+    <h1 style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 30px; font-weight: 400; line-height: 1.25; margin: 0 0 4px">2 sessions match “payments”</h1>
+    <p style="margin: 0 0 20px; color: #5E5D59">Searched titles, summaries, doc text, tags and file paths in all 3 repos. Filter: #payments.</p>
+    <div style="display: flex; flex-direction: column; gap: 14px"><a class="card" href="Doc.dc.html" style="background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 12px; padding: 16px 20px; position: relative">
+  <div style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; color: #5E5D59"><span style="font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #CBCADB">spike</span><span style="font-size: 13px; font-weight: 600; padding: 1px 7px; border-radius: 4px; border: 1px solid #D97757; color: #8A3B22">partial</span><span style="font-family: 'Anthropic Mono', 'JetBrains Mono', 'SF Mono', Monaco, 'Courier New', monospace; font-size: 13px; color: #3D3D3A">billing-api</span><span>Sun 13 Dec, 11:05</span><span>Lena Fischer</span><span>1 file</span><span style="color: #8A3B22">3 open</span></div>
+  <div style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 22px; font-weight: 500; line-height: 1.25; margin: 8px 0 4px">Spike: Stripe webhook retries</div>
+  <div style="font-size: 14px; color: #5E5D59; margin-bottom: 4px">Goal: Prevent double credits from duplicate payment events.</div>
+  <div style="margin-bottom: 10px">Explored idempotent webhook handling; wrote a plan but changed no production code.</div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; color: #3D3D3A">#<mark>payments</mark> #stripe<span>Path match: <code><mark>api/payments</mark>/webhooks.ts</code></span><span style="flex: 1"></span><span style="font-size: 14px; color: #5E5D59">No PR yet</span></div>
+</a><a class="card" href="Doc.dc.html" style="background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 12px; padding: 16px 20px; position: relative">
+  <div style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; color: #5E5D59"><span style="font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #EBCECE">fix</span><span style="font-family: 'Anthropic Mono', 'JetBrains Mono', 'SF Mono', Monaco, 'Courier New', monospace; font-size: 13px; color: #3D3D3A">billing-api</span><span>Wed 9 Dec, 15:10</span><span>Tobi Adeyemi</span><span>2 files</span><span style="color: #8A3B22">1 open</span></div>
+  <div style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 22px; font-weight: 500; line-height: 1.25; margin: 8px 0 4px">Fix rounding in prorated credits</div>
+  <div style="font-size: 14px; color: #5E5D59; margin-bottom: 4px">Goal: Match Stripe's invoices to the cent.</div>
+  <div style="margin-bottom: 10px">Prorated credits now round half to even per line, matching Stripe, which removes 1-cent mismatches.</div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; color: #3D3D3A">#billing #<mark>payments</mark><span style="flex: 1"></span><a href="Doc.dc.html" style="font-size: 14px">PR #395</a></div>
+</a></div>
+    <div style="margin-top: 24px; background: #F0EEE6; border-radius: 12px; padding: 16px 18px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 24px">
+      <b>Search tips</b><span>Type a path such as <code>api/billing</code> to find every session that touched it.</span><span>Press <code>/</code> to search and <code>Esc</code> to clear.</span><a href="Ask.dc.html">Ask a question instead →</a>
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

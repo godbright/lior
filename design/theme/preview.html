@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lior: Graphite theme preview</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--font-sans); }
+  header { display: flex; gap: 24px; flex-wrap: wrap; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  header span { color: var(--muted); }
+  main { max-width: 720px; margin: 32px auto; padding: 0 20px; }
+  article { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 18px 20px; margin-bottom: 14px; }
+  h1 { font-size: 24px; } h2 { font-size: 17px; margin: 8px 0 4px; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 13px; align-items: center; }
+  .badge, .tag { background: var(--subtle); border-radius: var(--radius-control); padding: 2px 8px; font-size: 12px; }
+  .feature { color: var(--link); } .fix { color: var(--danger); } .done { color: var(--success); } .partial { color: var(--warning); }
+  code, .tag { font-family: var(--font-mono); }
+  a { color: var(--link); }
+  button { background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--radius-control); padding: 8px 14px; font: inherit; font-weight: 600; }
+</style>
+<header><strong>Lior</strong> Recent changes <span>Feature map</span> <span>Ask the docs</span> <span>Repos and setup</span></header>
+<main>
+  <h1>Recent changes</h1>
+  <p class="meta">Sample data</p>
+  <article>
+    <div class="meta"><span class="badge feature">feature</span><span class="done">done</span> billing-api · 09:30 · Amara · 2 files</div>
+    <h2>Add CSV export to the invoices page</h2>
+    <p>Users can export the filtered invoice list as CSV.</p>
+    <p><code>api/invoices/export.ts</code></p>
+    <div class="meta"><span class="tag">invoices</span><span class="tag">export</span><a href="#">PR #412</a></div>
+  </article>
+  <article>
+    <div class="meta"><span class="badge fix">fix</span><span class="partial">partial</span> web-app · 16:42 · Tobi · 1 open question</div>
+    <h2>Fix the login redirect loop</h2>
+    <p>Signed-in users are no longer sent back to the login page.</p>
+    <button>Ask about this change</button>
+  </article>
+</main>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session doc</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#141413}a:hover{color:#B4583A}
+.card{text-decoration:none;color:#141413;display:block}
+.card:hover{border-color:#D97757 !important}
+code{font-family:'Anthropic Mono', 'JetBrains Mono', 'SF Mono', Monaco, 'Courier New', monospace;font-size:13.5px;background:#F0EEE6;padding:1px 5px;border-radius:4px}
+mark{background:rgba(217,119,87,0.28);color:inherit;border-radius:2px;padding:0 1px}
+ul,ol{margin:0;padding-left:22px}li{margin:4px 0}
+</style>
+</helmet>
+<div style="background: #FAF9F5; color: #141413; font-family: 'Anthropic Sans', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100%">
+<header style="background: #FAF9F5; border-bottom: 1px solid rgba(31,30,29,0.15); padding: 10px 40px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3" fill="none" stroke="#141413" stroke-width="1.6"></rect><path d="M6 8h10M6 11.5h7M6 15h5" stroke="#D97757" stroke-width="1.6" stroke-linecap="round"></path></svg>
+    <span style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 22px; font-weight: 500">Lior</span>
+  </a>
+  <nav aria-label="Portal" style="display: flex; flex-wrap: wrap; gap: 2px"><a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #3D3D3A">Recent changes</a><a href="Features.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #3D3D3A">Feature map</a><a href="Ask.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #3D3D3A">Ask the docs</a><a href="Repos.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #3D3D3A">Repos and setup</a></nav>
+  <div style="flex: 1 1 280px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end">
+    <label for="repo-Doc" style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: #5E5D59">Repo
+      <select id="repo-Doc" style="font: inherit; font-size: 15px; color: #141413; background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 8px; min-height: 44px; padding: 0 10px"><option>All repos (3)</option><option>billing-api</option><option>web-app</option><option>auth-service</option></select>
+    </label>
+    <label for="q-Doc" style="flex: 1 1 240px; max-width: 420px; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 8px; padding: 0 12px; min-height: 44px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5D59" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="q-Doc" type="search" placeholder="Search docs, files, tags" style="border: 0; outline: none; font: inherit; font-size: 16px; flex: 1; background: transparent; color: #141413">
+      <span style="font-family: 'Anthropic Mono', 'JetBrains Mono', 'SF Mono', Monaco, 'Courier New', monospace; font-size: 12px; color: #5E5D59; border: 1px solid rgba(31,30,29,0.15); border-radius: 4px; padding: 1px 6px">/</span>
+    </label>
+  </div>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 16px 40px 64px">
+  <a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500">← Recent changes</a>
+  <div style="padding-top: 8px">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 14px; color: #5E5D59"><span style="font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #E3DACC">feature</span><span style="font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #F0EEE6">done</span><span style="font-family: 'Anthropic Mono', 'JetBrains Mono', 'SF Mono', Monaco, 'Courier New', monospace; font-size: 13px; color: #3D3D3A">billing-api</span><span>Monday 14 December 2026, 09:30</span><span>Feature: Invoices</span></div>
+    <h1 style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 38px; font-weight: 400; line-height: 1.2; margin: 10px 0 8px">Add CSV export to the invoices page</h1>
+    <p style="font-size: 20px; line-height: 1.4; margin: 0 0 18px; max-width: 62ch">Users can export the filtered invoice list as CSV straight from the invoices page.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px 32px; background: #F0EEE6; padding: 14px 18px; border-radius: 12px; font-size: 14px">
+      <div style="flex: 2 1 260px"><div style="color: #5E5D59; font-size: 13px">Goal</div>Finance wants monthly exports without support tickets.</div>
+      <div><div style="color: #5E5D59; font-size: 13px">Author</div>Amara Okafor</div>
+      <div><div style="color: #5E5D59; font-size: 13px">Branch</div><code>feat/invoice-export</code></div>
+      <div><div style="color: #5E5D59; font-size: 13px">Pull request</div><a href="#">#412, merged</a></div>
+      <div><div style="color: #5E5D59; font-size: 13px">Session</div><code>4f1c2e</code></div>
+    </div>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 40px; margin-top: 28px">
+    <article style="flex: 999 1 560px; min-width: 0; max-width: 72ch; display: flex; flex-direction: column; gap: 22px">
+      <section><h2 style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 24px; font-weight: 500; line-height: 1.3; margin: 0 0 8px; ">What changed</h2><ul><li>New endpoint <code>GET /invoices/export.csv</code> that takes the same filters as the list endpoint.</li><li>Export button on the invoices page passes the current filters and downloads the file.</li><li>Amounts are written in minor units plus a currency column, so spreadsheets do not round them.</li></ul></section>
+      <section><h2 style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 24px; font-weight: 500; line-height: 1.3; margin: 0 0 8px; padding-top: 20px; border-top: 1px solid rgba(31,30,29,0.15)">Why</h2><p style="margin: 0">Finance rebuilt the monthly invoice report by hand from support exports, about 3 tickets a month.</p></section>
+      <section><h2 style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 24px; font-weight: 500; line-height: 1.3; margin: 0 0 8px; padding-top: 20px; border-top: 1px solid rgba(31,30,29,0.15)">Decisions made</h2><ul><li><b>Stream rows</b> instead of building the file in memory, because some tenants have 200k+ invoices.</li><li><b>Reuse the list query builder</b> so export filters can never drift from the list.</li><li><b>CSV, not XLSX</b>: finance imports into their own tool, and CSV needs no new dependency.</li></ul></section>
+      <section><h2 style="font-family: 'Anthropic Serif', Georgia, 'Times New Roman', Times, serif; font-size: 24px; font-weight: 500; line-height: 1.3; margin: 0 0 8px; padding-top: 20px; border-top: 1px solid rgba(31,30,29,0.15)">How to verify</h2><ol><li>Run <code>pnpm test api/invoices</code>.</li><li>Open /invoices, filter to last month, click Export, and open the file in a spreadsheet.</li></ol></section>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <a href="Main.dc.html" style="background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 12px; padding: 16px 18px; text-decoration: none; font-size: 15px"><div style="font-size: 13px; color: #5E5D59">← Earlier in billing-api</div>Move billing cycle math into one module</a>
+        <a href="Features.dc.html" style="background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 12px; padding: 16px 18px; text-decoration: none; font-size: 15px; text-align: right"><div style="font-size: 13px; color: #5E5D59">Feature map →</div>Everything in Invoices</a>
+      </div>
+    </article>
+    <aside style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 12px; padding: 16px 18px; border-color: #D97757">
+        <div style="font-size: 14px; font-weight: 600; color: #8A3B22; margin-bottom: 8px">Open questions (2)</div>
+        <ul style="font-size: 15px"><li>Should exports above 50k rows be emailed instead of downloaded?</li><li>Finance may want a scheduled monthly export; not built.</li></ul>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 12px; padding: 16px 18px">
+        <div style="font-size: 14px; font-weight: 600; margin-bottom: 8px">Files touched (5)</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+          <div><span style="color: #4E6638; font-weight: 600">A</span> <code>api/invoices/export.ts</code></div>
+          <div><span style="color: #8A3B22; font-weight: 600">M</span> <code>api/invoices/routes.ts</code></div>
+          <div><span style="color: #8A3B22; font-weight: 600">M</span> <code>web/pages/invoices.tsx</code></div>
+          <div><span style="color: #4E6638; font-weight: 600">A</span> <code>web/components/ExportButton.tsx</code></div>
+          <div><span style="color: #4E6638; font-weight: 600">A</span> <code>api/invoices/export.test.ts</code></div>
+        </div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 12px; padding: 16px 18px">
+        <div style="font-size: 14px; font-weight: 600; margin-bottom: 8px">Tags</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px"><a href="Search.dc.html" style="border: 1px solid rgba(31,30,29,0.15); border-radius: 20px; padding: 6px 12px; font-size: 14px; text-decoration: none">#invoices</a><a href="Search.dc.html" style="border: 1px solid rgba(31,30,29,0.15); border-radius: 20px; padding: 6px 12px; font-size: 14px; text-decoration: none">#export</a></div>
+      </div>
+      <a href="Ask.dc.html" style="background: #FFFFFF; border: 1px solid rgba(31,30,29,0.15); border-radius: 12px; padding: 16px 18px; text-decoration: none; display: block; background: #F0EEE6"><div style="font-size: 14px; font-weight: 600">Ask about this change</div><div style="font-size: 14px; color: #5E5D59">Opens Ask the docs with this session as context.</div></a>
+      <div style="font-size: 13px; color: #5E5D59">Source: <code>billing-api/docs/ai/sessions/2026-12-14-0930-add-invoice-export.md</code></div>
+    </aside>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

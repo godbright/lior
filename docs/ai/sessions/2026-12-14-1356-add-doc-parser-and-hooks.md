@@ -1,15 +1,15 @@
 ---
-title: Build the doc parser, hooks, portal, GitHub sign-in, search, context loop and feature map
+title: Build the doc parser, hooks, portal, GitHub sign-in, search, context loop, feature map and ask-the-docs chat
 date: 2026-12-14T13:56
 summary: Lior reads session docs from GitHub and shows each signed-in person only the repos they can read.
-goal: Finish milestones 1 to 6.
+goal: Finish milestones 1 to 7.
 feature: Session docs
 author: godbright
 type: feature
 status: done
 tags: [hooks, parser, stack]
 areas: [apps, packages, starter-kit, docs, tests]
-files: [packages/schema/src/index.ts, packages/schema/test/parse.test.ts, starter-kit/dot-claude/hooks/require-session-doc.sh, starter-kit/dot-claude/hooks/session-start.sh, starter-kit/dot-claude/hooks/snapshot.sh, starter-kit/dot-claude/settings.json, tests/hook.test.ts, docs/04-tech-stack.md, design/theme/tokens.css, .claude/settings.json, CLAUDE.md, compose.yaml, apps/web/app/page.tsx, "apps/web/app/sessions/[repo]/[file]/page.tsx", apps/web/lib/sync.ts, apps/web/lib/queries.ts, apps/web/lib/read-repo.ts, apps/web/lib/db-schema.ts, apps/web/app/layout.tsx, apps/web/components/logo.tsx, apps/web/components/theme-toggle.tsx, apps/web/app/icon.svg]
+files: [packages/schema/src/index.ts, packages/schema/test/parse.test.ts, starter-kit/dot-claude/hooks/require-session-doc.sh, starter-kit/dot-claude/hooks/session-start.sh, starter-kit/dot-claude/hooks/snapshot.sh, starter-kit/dot-claude/settings.json, tests/hook.test.ts, docs/04-tech-stack.md, design/theme/tokens.css, .claude/settings.json, CLAUDE.md, compose.yaml, apps/web/app/page.tsx, "apps/web/app/sessions/[repo]/[file]/page.tsx", apps/web/lib/sync.ts, apps/web/lib/queries.ts, apps/web/lib/read-repo.ts, apps/web/lib/db-schema.ts, apps/web/app/layout.tsx, apps/web/components/logo.tsx, apps/web/components/theme-toggle.tsx, apps/web/app/icon.svg, apps/web/app/ask/page.tsx, apps/web/app/api/ask/route.ts, apps/web/app/api/ask/models/route.ts, apps/web/app/actions.ts, apps/web/app/settings/page.tsx, apps/web/components/ask-chat.tsx, apps/web/components/answer.tsx, apps/web/components/ai-settings.tsx, apps/web/lib/ai/providers.ts, apps/web/lib/ai/keys.ts, apps/web/lib/ai/retrieve.ts, apps/web/lib/ai/prompt.ts, apps/web/lib/ai/rate-limit.ts, apps/web/lib/ai/same-origin.ts, apps/web/drizzle/0005_clumsy_blindfold.sql, apps/web/package.json, apps/web/test/ask.test.ts, apps/web/test/queries.test.ts, apps/web/.env.example, docs/07-ask-the-docs.md, README.md, apps/web/components/nav-links.tsx, apps/web/components/repo-list.tsx]
 branch: main
 session_id: 4e329193-6f46-49b2-9dbf-bc649911f829
 ---
@@ -27,6 +27,8 @@ session_id: 4e329193-6f46-49b2-9dbf-bc649911f829
 - Context loop: hooks record edits and commands locally, brief new sessions, and mark docs tested or not; the portal has a Needs review screen.
 - Sync no longer blocks startup or the Sync button, checks repos in parallel and skips ones with nothing newly pushed.
 - A feature map screen: decisions, open questions, changed folders and sessions per feature.
+- Ask the docs: a chat over session docs with Anthropic, OpenAI, Gemini, OpenRouter or your own server, using per-person or shared keys.
+- Settings is split into Repos, Ask the docs and GitHub tabs; Ask the docs is laid out as a chat; the header marks the current page. "Recent changes" is now "Docs" and "Needs review" is "To verify".
 
 ## Why
 The first hook let one session's doc satisfy another, and Claude was never given the session id it was told to use.
@@ -38,9 +40,11 @@ The first hook let one session's doc satisfy another, and Claude was never given
 - Access fails closed: if GitHub cannot confirm it, nothing is shown.
 - Sync replaces a repo's rows in one transaction and keeps the old copy if the repo cannot be read.
 - Doc content is untrusted: no raw HTML, no images, no symlinks out of the repo.
+- Ask uses two vendor SDKs and word matching, not a vector database; answers link only to their own sources.
 
 ## How to verify
 `nvm use && pnpm test && pnpm typecheck`, then `pnpm db:up && pnpm dev` and open http://localhost:3000.
 
 ## Open questions
 - Pulling or switching branches mid-session counts as a change to the hook.
+- Ask has only been run against stand-in vendors; no real key has been tried.

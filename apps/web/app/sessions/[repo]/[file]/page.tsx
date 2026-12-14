@@ -6,6 +6,7 @@ import { CheckButton } from "@/components/check-button";
 import { Markdown } from "@/components/markdown";
 import { Verified } from "@/components/verified";
 import { requireViewer } from "@/lib/access";
+import { askEnabled } from "@/lib/ai/providers";
 import { isUrl, longDate, prLabel, sessionHref, timeOf } from "@/lib/format";
 import { session } from "@/lib/queries";
 import { reviewOf } from "@/lib/reviews";
@@ -33,7 +34,7 @@ export default async function SessionPage({ params }: { params: Promise<{ repo: 
 
   return (
     <>
-      <Link href="/" className="text-link">← Recent changes</Link>
+      <Link href="/" className="text-link">← Docs</Link>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         <Badges row={row} />
         <Verified value={row.verified} />
@@ -42,6 +43,11 @@ export default async function SessionPage({ params }: { params: Promise<{ repo: 
       </div>
       <h1 className="mt-2 text-3xl font-bold">{row.title}</h1>
       <p className="text-lg text-muted">{row.summary}</p>
+      {askEnabled() && (
+        <Link href={`/ask?session=${encodeURIComponent(`${row.repoId}/${row.file}`)}`} className="mt-2 inline-block font-semibold text-link">
+          Ask about this change →
+        </Link>
+      )}
 
       {(info.length > 0 || row.pr) && (
         <dl className="card my-6 flex flex-wrap gap-x-10 gap-y-3">

@@ -21,7 +21,7 @@ Dec 14, 2026. Lior is an open source (Apache-2.0), self-hosted side project. Thi
 | Parsing | `yaml` + Zod | No front matter library that can execute code |
 | Markdown | `react-markdown`, raw HTML off | Doc content is untrusted |
 | Tests | Vitest; Playwright for the main screens | |
-| Ask the docs (later) | `@anthropic-ai/sdk`, the installer's own key, off by default | |
+| Ask the docs | `@anthropic-ai/sdk` for Claude, `openai` for OpenAI, Gemini, OpenRouter and your own server; off until a key is added | See `07-ask-the-docs.md` |
 | Hooks | Bash now; Node scripts for the flight recorder | |
 
 ## Idle database
@@ -53,7 +53,7 @@ White, plenty of space, navy headings, dark green links, and lime `#7BDD14` for 
 | 4 | Search and filters (done) | Matches text, tags and paths |
 | 5 | Context loop (done) | See `06-context-loop.md` |
 | 6 | Feature map (done) | |
-| 7 | Ask the docs | Cites a source for each claim, or says it has none |
+| 7 | Ask the docs (done) | Cites a source for each claim, or says it has none |
 
 ## Milestone 1 details
 - `packages/schema`: parse a session doc; require `title`, `date`, `summary`; report bad docs without failing the sync.

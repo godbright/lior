@@ -78,6 +78,21 @@ export const appConfig = pgTable("app_config", {
   sealed: text().notNull(),
 });
 
+// --- AI vendor keys people add for "Ask the docs", encrypted. ---
+
+export const aiKeys = pgTable(
+  "ai_keys",
+  {
+    // "local" in local folder mode, which has no sign-in.
+    userId: text("user_id").notNull(),
+    provider: text().notNull(),
+    sealed: text().notNull(),
+    // The last four characters, so people can tell keys apart.
+    hint: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.provider] })],
+);
+
 // --- Sign-in (Better Auth). ---
 
 const time = (name: string) => timestamp(name, { withTimezone: true });

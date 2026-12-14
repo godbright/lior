@@ -1,6 +1,6 @@
 # Screens and theme
 
-Six screens, all sharing one top bar: product name "Lior", navigation (Recent changes, Feature map, Ask the docs, Repos and setup), a repo picker ("All repos (3)") and a search box (`/` focuses it). Source markup: `design/screens/`.
+Six screens, all sharing one top bar: product name "Lior", navigation (Recent changes, Feature map, Ask the docs, Repos and setup), a repo picker ("All repos (3)") and a search box (`/` focuses it). Source markup: `design/screens/`. In the app, "Recent changes" is now called **Docs**, and the untested-changes queue is **To verify**.
 
 | Screen | File | Content |
 | --- | --- | --- |

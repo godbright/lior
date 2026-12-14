@@ -8,6 +8,15 @@ services:
       LIOR_SECRET: ${LIOR_SECRET:-}
       LIOR_URL: ${LIOR_URL:-http://localhost:3000}
       LIOR_SYNC_MINUTES: ${LIOR_SYNC_MINUTES:-60}
+      # Ask the docs: optional shared keys, and your own OpenAI-compatible server.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      LIOR_AI_BASE_URL: ${LIOR_AI_BASE_URL:-}
+      LIOR_AI_NAME: ${LIOR_AI_NAME:-}
+      LIOR_AI_API_KEY: ${LIOR_AI_API_KEY:-}
+      LIOR_ASK: ${LIOR_ASK:-1}
     ports:
       - "127.0.0.1:${LIOR_PORT:-3000}:3000"
     depends_on:

@@ -12,13 +12,13 @@ export default async function Review() {
   return (
     <main className="mx-auto max-w-3xl space-y-4">
       <div>
-        <h1 className="text-3xl font-bold">Needs review</h1>
+        <h1 className="text-3xl font-bold">To verify</h1>
         <p className="text-muted">
           Sessions where no test run is known to have passed on the final code. Check the change yourself, then mark it.
         </p>
       </div>
       {problem && <p className="card text-warning">{problem}</p>}
-      {waiting.length === 0 && <p className="card text-muted">Nothing is waiting for review.</p>}
+      {waiting.length === 0 && <p className="card text-muted">Nothing is waiting to be verified.</p>}
       {waiting.map((row) => (
         <div key={`${row.repoId}/${row.file}`} className="space-y-2">
           <SessionCard row={row} showDay />

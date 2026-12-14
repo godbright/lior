@@ -36,6 +36,13 @@
       "when": 1797253126205,
       "tag": "0004_lyrical_thaddeus_ross",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797254882882,
+      "tag": "0005_clumsy_blindfold",
+      "breakpoints": true
     }
   ]
 }

@@ -18,6 +18,9 @@ Open http://localhost:3000/setup and follow the steps to connect GitHub. If port
 
 To disconnect GitHub and set up again: `docker compose exec db psql -U lior -c "delete from app_config"`, then restart.
 
+## Ask the docs
+Add an API key for Anthropic, OpenAI, Google Gemini or OpenRouter in Settings, then open Ask the docs. Your question and the matching session docs are sent to that vendor. Shared keys, a local model such as Ollama, and turning it off are covered in [docs/07-ask-the-docs.md](docs/07-ask-the-docs.md).
+
 ## Develop
 Needs Node 24, pnpm and Docker.
 

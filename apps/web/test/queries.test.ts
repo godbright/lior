@@ -1,8 +1,10 @@
 import { resolve } from "node:path";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { keyFor, removeKey, saveKey, vendorStatus } from "../lib/ai/keys.ts";
+import { retrieve } from "../lib/ai/retrieve.ts";
 import { db } from "../lib/db.ts";
 import { repos, sessions } from "../lib/db-schema.ts";
 import { featureList, featureSessions } from "../lib/features.ts";
@@ -74,6 +76,32 @@ describe.skipIf(!available)("access filtering", () => {
     expect(await names([1])).toEqual(["open"]);
     await db().update(sessions).set({ verified: "tested" });
     expect(await names([1, 2])).toEqual([]);
+  });
+
+  it("gives a model only docs from allowed repos", async () => {
+    const who = async (...args: Parameters<typeof retrieve>) => (await retrieve(...args)).map((d) => d.repoId);
+    expect(await who([1], "secret title")).toEqual([1]); // nothing matches in repo 1: its newest
+    expect(await who([1], "anything", { pinned: { repoId: 2, file: "a.md" } })).toEqual([1]);
+    expect(await who([1, 2], "anything", { repo: "o/open" })).toEqual([1]);
+    expect((await who([1, 2], "what did secret do?"))[0]).toBe(2); // the match comes first
+    expect((await who([1, 2], "what is still open?")).sort()).toEqual([1, 2]);
+    expect(await who([], "title")).toEqual([]);
+  });
+
+  it("keeps each person's AI key to themselves, encrypted", async () => {
+    process.env.LIOR_SECRET = "x".repeat(32);
+    delete process.env.OPENAI_API_KEY;
+    await saveKey("ann", "openai", "sk-ann-1234");
+    expect((await keyFor("ann", "openai"))?.key).toBe("sk-ann-1234");
+    expect(await keyFor("bob", "openai")).toBeUndefined();
+    expect(await keyFor("ann", "nonsense")).toBeUndefined();
+    const status = await vendorStatus("ann");
+    expect(status.find((v) => v.id === "openai")?.hint).toBe("1234");
+    expect(JSON.stringify(status)).not.toContain("sk-ann");
+    const stored = await db().execute(sql`select * from ai_keys`);
+    expect(JSON.stringify(stored.rows)).not.toContain("sk-ann");
+    await removeKey("ann", "openai");
+    expect(await keyFor("ann", "openai")).toBeUndefined();
   });
 
   it("groups by feature, else by top folder, only in allowed repos", async () => {

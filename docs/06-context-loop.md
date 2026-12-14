@@ -34,7 +34,7 @@ A hook works out one value and writes it into the doc as `verified`, updating it
 
 It says that tests ran and passed, not that they cover the change.
 
-The portal gains a **Needs review** screen listing sessions that are not `tested`, with a "Mark as checked" button. Who checked and when is stored in the database, visible only to people who can read the repo, and kept across re-syncs.
+The portal gains a **To verify** screen listing sessions that are not `tested`, with a "Mark as checked" button. Who checked and when is stored in the database, visible only to people who can read the repo, and kept across re-syncs.
 
 ## Done when
 - A session with edits and no test run shows as untested in the portal, and can be checked off.

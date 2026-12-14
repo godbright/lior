@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireViewer } from "@/lib/access";
+import { canSaveKeys, ownerOf, removeKey, saveKey } from "@/lib/ai/keys";
+import { askEnabled, listModels, provider } from "@/lib/ai/providers";
 import { loadApp } from "@/lib/app-config";
 import { getAuth } from "@/lib/auth";
 import { env } from "@/lib/env";
@@ -51,4 +53,22 @@ export async function signIn() {
 export async function signOut() {
   await (await getAuth())?.api.signOut({ headers: await headers() });
   redirect("/signin");
+}
+
+export async function saveAiKey(form: FormData) {
+  const viewer = await requireViewer();
+  const vendor = provider(String(form.get("provider")));
+  const key = String(form.get("key") ?? "").trim();
+  if (!askEnabled() || !canSaveKeys() || !vendor || vendor.id === "custom" || !key || key.length > 500) redirect("/settings?tab=ai");
+  // Ask the vendor before saving, so a mistyped key is noticed now.
+  const works = await listModels(vendor, key).then(() => true, () => false);
+  if (works) await saveKey(ownerOf(viewer), vendor.id, key);
+  redirect(`/settings?tab=ai&key=${works ? "saved" : "refused"}&vendor=${vendor.id}`);
+}
+
+export async function removeAiKey(form: FormData) {
+  const viewer = await requireViewer();
+  const vendor = provider(String(form.get("provider")));
+  if (vendor) await removeKey(ownerOf(viewer), vendor.id);
+  redirect("/settings?tab=ai");
 }

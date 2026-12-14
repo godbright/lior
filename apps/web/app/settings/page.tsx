@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { CopyButton } from "@/components/copy-button";
+import { SyncButton } from "@/components/sync-button";
 import { requireViewer } from "@/lib/access";
 import { isLocalMode, loadApp } from "@/lib/app-config";
 import { env } from "@/lib/env";
@@ -31,7 +32,7 @@ export default async function Settings() {
           <p className="text-muted">The GitHub connection, the repos you can see, and how to add one.</p>
         </div>
         <form action={syncNow}>
-          <button className="button">Sync now</button>
+          <SyncButton />
         </form>
       </div>
       {viewer.problem && <p className="card text-warning">{viewer.problem}</p>}

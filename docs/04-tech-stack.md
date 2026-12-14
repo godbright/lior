@@ -51,7 +51,7 @@ White, plenty of space, navy headings, dark green links, and lime `#7BDD14` for 
 | 2 | Timeline and session doc, read from a local folder (done) | Both screens render real docs from Postgres |
 | 3 | GitHub App, sign-in, access filtering (done) | A user sees only their repos; required before any shared install |
 | 4 | Search and filters (done) | Matches text, tags and paths |
-| 5 | Context loop (proposed, needs its own design) | See `02-ideas.md` |
+| 5 | Context loop (done) | See `06-context-loop.md` |
 | 6 | Feature map | |
 | 7 | Ask the docs | Cites a source for each claim, or says it has none |
 

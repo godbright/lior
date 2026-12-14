@@ -4,6 +4,7 @@ import type { SessionView } from "@/lib/queries";
 import { excerpt } from "@/lib/search";
 import { Badges } from "./badges";
 import { Mark } from "./mark";
+import { Verified } from "./verified";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -18,6 +19,7 @@ export function SessionCard({ row, terms = [], showDay = false }: { row: Session
     <article className="card relative hover:bg-subtle">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         <Badges row={row} />
+        <Verified value={row.verified} />
         {showDay ? <span>{dayLabel(row.date)}{time && `, ${time}`}</span> : time && <span>{time}</span>}
         {row.author && <span><Mark text={row.author} terms={terms} /></span>}
         <span>{plural(row.files.length, "file")}</span>

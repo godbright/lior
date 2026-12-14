@@ -62,7 +62,7 @@ export function appJwt({ appId, privateKey }: Pick<AppCredentials, "appId" | "pr
 }
 
 export interface Installation { id: number; suspended_at: string | null }
-export interface Repository { id: number; full_name: string; default_branch: string }
+export interface Repository { id: number; full_name: string; default_branch: string; pushed_at?: string | null }
 
 export const listInstallations = (app: AppCredentials) =>
   all<Installation[], Installation>("/app/installations", appJwt(app), (page) => page);

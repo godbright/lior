@@ -28,6 +28,7 @@ const optional = {
   author: text,
   type: z.enum(["feature", "fix", "refactor", "docs", "chore", "spike"]),
   status: z.enum(["done", "partial", "abandoned"]),
+  verified: z.enum(["tested", "partly", "untested"]),
   tags: list,
   areas: list,
   files: list,

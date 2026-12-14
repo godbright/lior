@@ -1,8 +1,8 @@
 ---
-title: Build the doc parser, hooks, portal, GitHub sign-in and search
+title: Build the doc parser, hooks, portal, GitHub sign-in, search and the context loop
 date: 2026-12-14T13:56
 summary: Lior reads session docs from GitHub and shows each signed-in person only the repos they can read.
-goal: Finish milestones 1 to 4.
+goal: Finish milestones 1 to 5.
 feature: Session docs
 author: godbright
 type: feature
@@ -32,6 +32,8 @@ The first hook let one session's doc satisfy another, and Claude was never given
 - The hook compares git trees, so committed changes count too.
 - GitHub App setup at `/setup`, GitHub sign-in, per-repo access filtering, webhooks, a Settings page and a Docker image.
 - Search over text, tags and file paths, with highlights and filters.
+- Context loop: hooks record edits and commands locally, brief new sessions, and mark docs tested or not; the portal has a Needs review screen.
+- Sync no longer blocks startup or the Sync button, checks repos in parallel and skips ones with nothing newly pushed.
 - Access fails closed: if GitHub cannot confirm it, nothing is shown.
 - Sync replaces a repo's rows in one transaction and keeps the old copy if the repo cannot be read.
 - Doc content is untrusted: no raw HTML, no images, no symlinks out of the repo.

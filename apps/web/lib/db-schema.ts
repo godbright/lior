@@ -10,6 +10,8 @@ export const repos = pgTable("repos", {
   installationId: bigint("installation_id", { mode: "number" }),
   defaultBranch: text("default_branch"),
   lastSha: text("last_sha"),
+  // GitHub's "last push" time: unchanged means there is nothing to ask about.
+  pushedAt: text("pushed_at"),
   hasRule: boolean("has_rule").notNull().default(false),
   hasHook: boolean("has_hook").notNull().default(false),
   syncedAt: timestamp("synced_at", { withTimezone: true }).notNull().defaultNow(),
@@ -29,6 +31,7 @@ export const sessions = pgTable(
     author: text(),
     type: text(),
     status: text(),
+    verified: text(),
     tags: text().array().notNull(),
     files: text().array().notNull(),
     openQuestions: integer("open_questions").notNull(),
@@ -52,6 +55,21 @@ export const sessions = pgTable(
 
 /** A row as the sync writes it: Postgres fills in `haystack`. */
 export type SessionRow = Omit<typeof sessions.$inferSelect, "haystack">;
+
+// --- Recorded in the portal, not in git: needs backups. ---
+
+export const reviews = pgTable(
+  "reviews",
+  {
+    repoId: bigint("repo_id", { mode: "number" }).notNull(),
+    file: text().notNull(),
+    // What the reviewer saw. If the doc changes, it needs checking again.
+    seen: text().notNull(),
+    reviewer: text().notNull(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.repoId, t.file] })],
+);
 
 // --- The GitHub App credentials, encrypted. ---
 

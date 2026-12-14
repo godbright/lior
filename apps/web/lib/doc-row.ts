@@ -31,6 +31,7 @@ export function docRow(repoId: number, repo: string, file: string, source: strin
     author: optional(doc.author),
     type: doc.type ?? null,
     status: doc.status ?? null,
+    verified: doc.verified ?? null,
     tags: [...new Set((doc.tags ?? []).map(clean))],
     files: (doc.files ?? []).map(clean),
     openQuestions: countOpenQuestions(doc.sections["Open questions"]),

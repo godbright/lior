@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FilterRail } from "@/components/filter-rail";
 import { SessionCard } from "@/components/session-card";
+import { SyncButton } from "@/components/sync-button";
 import { requireViewer } from "@/lib/access";
 import { filterHref, readParams, type SearchParams } from "@/lib/filter-params";
 import { dayLabel, dayOf } from "@/lib/format";
@@ -30,7 +31,7 @@ export default async function Timeline({ searchParams }: { searchParams: SearchP
           <p className="text-muted">What Claude Code did across your repos, one entry per session, newest first.</p>
         </div>
         <form action={syncNow}>
-          <button className="button">Sync now</button>
+          <SyncButton />
         </form>
       </div>
 

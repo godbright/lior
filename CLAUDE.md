@@ -6,7 +6,7 @@ Read this first. It hands over everything decided so far in a claude.ai project 
 Developers use Claude Code locally. Claude writes good documentation, but it is scattered across repos, and developers lose track of what their AI implemented, why, and what is still open. We are building a platform that keeps them in context.
 
 ## Where things stand
-- **Phase:** stack and build plan agreed; milestones 1 (parser, hooks) and 2 (timeline and session pages in `apps/web`) are done. Milestone 3 (GitHub App, sign-in, access filtering; `docs/05-github-and-sign-in.md`) is done and works against real GitHub. Milestone 4 (search) is done. Next is milestone 5, the context loop, which needs its design agreed first. Run the app with `pnpm db:up && pnpm dev`. Run `pnpm test` and `pnpm typecheck` (Node 24).
+- **Phase:** stack and build plan agreed; milestones 1 (parser, hooks) and 2 (timeline and session pages in `apps/web`) are done. Milestone 3 (GitHub App, sign-in, access filtering; `docs/05-github-and-sign-in.md`) is done and works against real GitHub. Milestones 4 (search) and 5 (context loop, `docs/06-context-loop.md`) are done. Next is milestone 6, the feature map. Run the app with `pnpm db:up && pnpm dev`. Run `pnpm test` and `pnpm typecheck` (Node 24).
 - **Owner:** Julius. Rule from Julius: do not start building a new piece until its design details are agreed. Propose first, then build.
 - Read these, in order:
   1. `docs/01-design.md`: the agreed design (template, folder convention, CLAUDE.md rule, Stop hook, portal screens, decisions).
@@ -30,11 +30,11 @@ Developers use Claude Code locally. Claude writes good documentation, but it is 
 | Project | Side project, open source under Apache-2.0 |
 | Theme | Based on roova.africa: white, navy headings, lime fills, Nunito; light and dark switch (`design/theme/tokens.css`) |
 
-## Recommended next feature ("context loop", from docs/02-ideas.md)
+## The context loop (from docs/02-ideas.md)
 1. Session flight recorder: hooks log prompts, files edited, commands and test results per session; docs are generated from that log, not only self-reported.
 2. "Where was I?" briefing: a SessionStart hook injects the last sessions' open questions and unfinished work into context and prints a 5-line digest.
 3. Unverified changes queue: mark each change tested / partly / untested; a review inbox lists untested AI changes.
-Design: `docs/06-context-loop.md`. Prompt logging and the first surface are decided there; the rest is awaiting agreement.
+Built; see `docs/06-context-loop.md` for how it works.
 
 ## Guesses still unconfirmed
 - `npx ai-docs init` / `ai-docs serve` are placeholder command names.
@@ -53,4 +53,6 @@ When you change code in this repo, keep a session doc in docs/ai/sessions/.
 - Small change (under about 20 lines, with no decision and no open question): write the short form, which is only `title`, `date`, `summary`, `type`, `author`, `files` and `session_id`, with no body.
 - Otherwise fill every heading; write "None" rather than deleting one. Keep it under 60 lines. If a short doc's session grows, expand it.
 - Write for a developer who was not in this session: what changed, why, decisions made, how to verify, open questions.
+- Do not write `verified`: Lior's hook sets it from the test runs it saw.
+- Run tests as their own command, not piped or followed by `;` or `||`, so the result can be recorded.
 - List every file you touched in the `files` front matter, and set `feature` to the feature or module.

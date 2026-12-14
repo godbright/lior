@@ -2,10 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SECTIONS, splitSections } from "@lior/schema";
 import { Badges } from "@/components/badges";
+import { CheckButton } from "@/components/check-button";
 import { Markdown } from "@/components/markdown";
+import { Verified } from "@/components/verified";
 import { requireViewer } from "@/lib/access";
 import { isUrl, longDate, prLabel, sessionHref, timeOf } from "@/lib/format";
 import { session } from "@/lib/queries";
+import { reviewOf } from "@/lib/reviews";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +19,7 @@ export default async function SessionPage({ params }: { params: Promise<{ repo: 
   const found = Number.isSafeInteger(id) ? await session(repoIds, id, decodeURIComponent(file)) : undefined;
   if (!found) notFound();
   const { row, earlier } = found;
+  const review = await reviewOf(repoIds, row.repoId, row.file);
   const sections = splitSections(row.body);
   const main = SECTIONS.filter((name) => name !== "Open questions" && sections[name]);
   const info = [
@@ -31,6 +35,7 @@ export default async function SessionPage({ params }: { params: Promise<{ repo: 
       <Link href="/" className="text-link">← Recent changes</Link>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         <Badges row={row} />
+        <Verified value={row.verified} />
         <span>{longDate(row.date)}{timeOf(row.date) !== "00:00" && `, ${timeOf(row.date)}`}</span>
         {row.feature && <span>Feature: {row.feature}</span>}
       </div>
@@ -52,6 +57,13 @@ export default async function SessionPage({ params }: { params: Promise<{ repo: 
             </div>
           )}
         </dl>
+      )}
+
+      {(row.verified === "partly" || row.verified === "untested") && (
+        <div className="my-4 flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-muted">{review ? `Checked by ${review.reviewer}` : "No test run is known to have passed on the final code."}</span>
+          <CheckButton repoId={row.repoId} file={row.file} checked={!!review} />
+        </div>
       )}
 
       <div className="mt-6 grid gap-8 md:grid-cols-[1fr_18rem]">

@@ -4,6 +4,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "../lib/db.ts";
 import { repos, sessions } from "../lib/db-schema.ts";
+import { reviewOf, reviewQueue, setChecked } from "../lib/reviews.ts";
 import { countMatches, facets, repoStatus, session, stats, timeline } from "../lib/queries.ts";
 
 // Runs against the development database server, in its own database. Skipped without one.
@@ -55,6 +56,22 @@ describe.skipIf(!available)("access filtering", () => {
     expect(await find("title nothing-here")).toEqual([]);
     expect(await find("%")).toEqual([]); // wildcards are taken literally
     expect(JSON.stringify(await facets([1], { q: "title" }))).not.toContain("secret");
+  });
+
+  it("queues untested sessions until checked, and reopens them when the doc changes", async () => {
+    await db().update(sessions).set({ verified: "untested" });
+    const names = async (allowed: number[]) => (await reviewQueue(allowed)).waiting.map((r) => r.author).sort();
+    expect(await names([1])).toEqual(["open"]);
+    await setChecked([1], 2, "a.md", "intruder", true); // not their repo
+    expect(await names([1, 2])).toEqual(["open", "secret"]);
+    await setChecked([1], 1, "a.md", "lena", true);
+    expect(await names([1])).toEqual([]);
+    expect(await reviewOf([1], 1, "a.md")).toMatchObject({ reviewer: "lena" });
+    expect(await reviewOf([2], 1, "a.md")).toBeUndefined();
+    await db().update(sessions).set({ body: "changed" });
+    expect(await names([1])).toEqual(["open"]);
+    await db().update(sessions).set({ verified: "tested" });
+    expect(await names([1, 2])).toEqual([]);
   });
 
   it("returns nothing for someone with no repos", async () => {

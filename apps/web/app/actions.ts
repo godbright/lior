@@ -8,6 +8,7 @@ import { loadApp } from "@/lib/app-config";
 import { getAuth } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { requestSync } from "@/lib/request-sync";
+import { setChecked } from "@/lib/reviews";
 import { isSetupCode, SETUP_COOKIE, setupCookie } from "@/lib/setup-code";
 
 // Server actions are public endpoints: each one checks who is calling.
@@ -15,6 +16,12 @@ import { isSetupCode, SETUP_COOKIE, setupCookie } from "@/lib/setup-code";
 export async function syncNow() {
   await requireViewer();
   await requestSync();
+  revalidatePath("/", "layout");
+}
+
+export async function markChecked(form: FormData) {
+  const { repoIds, user } = await requireViewer();
+  await setChecked(repoIds, Number(form.get("repo")), String(form.get("file")), user?.name ?? "local user", form.get("checked") === "1");
   revalidatePath("/", "layout");
 }
 

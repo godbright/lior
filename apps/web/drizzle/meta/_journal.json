@@ -22,6 +22,20 @@
       "when": 1797250829903,
       "tag": "0002_round_terrax",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797252457893,
+      "tag": "0003_condemned_grandmaster",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797253126205,
+      "tag": "0004_lyrical_thaddeus_ross",
+      "breakpoints": true
     }
   ]
 }

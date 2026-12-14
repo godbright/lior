@@ -25,6 +25,17 @@ describe("parseSessionDoc", () => {
     expect(warnings).toEqual([]);
   });
 
+  it("reads a doc with Windows line endings", () => {
+    const source = doc(
+      `${minimal}\ntags: [a, b]`,
+      "\n## What changed\nAdded export.\nAdded import.\n\n## Why\nNone\n",
+    ).replaceAll("\n", "\r\n");
+    const { doc: d, warnings } = parsed(source);
+    expect(d).toMatchObject({ title: "T", date: "2026-12-14T09:30", summary: "S", tags: ["a", "b"] });
+    expect(d.sections).toEqual({ "What changed": "Added export.\nAdded import.", Why: "None" });
+    expect(warnings).toEqual([]);
+  });
+
   it("ignores headings inside code fences", () => {
     const { doc: d } = parsed(doc(minimal, "## Why\n```md\n## Open questions\n```\n"));
     expect(Object.keys(d.sections)).toEqual(["Why"]);

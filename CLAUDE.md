@@ -6,7 +6,7 @@ Read this first. It hands over everything decided so far in a claude.ai project 
 Developers use Claude Code locally. Claude writes good documentation, but it is scattered across repos, and developers lose track of what their AI implemented, why, and what is still open. We are building a platform that keeps them in context.
 
 ## Where things stand
-- **Phase:** stack and build plan agreed; milestone 1 (parser in `packages/schema`, hooks in `starter-kit/`) is written; next is milestone 2 in `docs/04-tech-stack.md`. Run `pnpm test` and `pnpm typecheck` (Node 24).
+- **Phase:** stack and build plan agreed; milestones 1 (parser, hooks) and 2 (timeline and session pages in `apps/web`) are done; next is milestone 3 in `docs/04-tech-stack.md`, which needs its design agreed first. No sign-in yet: local use only. Run the app with `pnpm db:up && pnpm dev`. Run `pnpm test` and `pnpm typecheck` (Node 24).
 - **Owner:** Julius. Rule from Julius: do not start building a new piece until its design details are agreed. Propose first, then build.
 - Read these, in order:
   1. `docs/01-design.md`: the agreed design (template, folder convention, CLAUDE.md rule, Stop hook, portal screens, decisions).
@@ -15,20 +15,20 @@ Developers use Claude Code locally. Claude writes good documentation, but it is 
   4. `docs/04-tech-stack.md`: the current stack and build plan. It overrides `01-design.md` where they differ.
 - Screen layout and copy (colours and fonts come from `design/theme/tokens.css`): `design/screens/*.dc.html`, also live at https://claude.ai/artifact/JTLDVVnMREtTowKrQeCnhh. These files are Claude Design markup (`<x-dc>`, `<sc-for>`, `{{holes}}`); read them for layout, copy and colours, do not serve them as-is.
 - `prototype-draft/index.html`: an early, working single-file prototype (timeline, doc view, search, filters) in an older red/white style. Useful for its parsing and filtering logic; restyle before reuse.
-- `starter-kit/`: the files a repo needs (the `.claude` files sit in `starter-kit/dot-claude/`, since remote tools cannot write `.claude` folders; rename it to `.claude` when copying into a repo) to produce docs (template, CLAUDE.md rule, Stop hook, /session-doc command). The hooks have automated tests (`tests/hook.test.ts`); not yet tried in a real Claude Code session.
+- `starter-kit/`: the files a repo needs (the `.claude` files sit in `starter-kit/dot-claude/`, since remote tools cannot write `.claude` folders; rename it to `.claude` when copying into a repo) to produce docs (template, CLAUDE.md rule, Stop hook, /session-doc command). The hooks have automated tests (`tests/hook.test.ts`) and worked in a real session in this repo.
 
 ## Decisions already made
 | Topic | Decision |
 | --- | --- |
 | Grain | One doc per Claude Code session; the portal groups sessions by PR |
 | Storage | Docs committed to each repo under `docs/ai/sessions/YYYY-MM-DD-HHMM-<slug>.md` |
-| Template body | What changed, Why, Decisions made, Files touched, How to verify, Open questions; YAML front matter incl. `goal`, `feature`, `files`, `pr`, `session_id` |
+| Template body | What changed, Why, Decisions made, How to verify, Open questions (small changes: front matter only); YAML front matter incl. `goal`, `feature`, `files`, `pr`, `session_id` |
 | Enforcement | CLAUDE.md rule a SessionStart hook that records the starting state and gives Claude its session id, and a Stop hook that blocks ending a turn while this session changed code and has no doc (`stop_hook_active` prevents loops) |
 | Portal | Self-hosted Next.js app with Postgres; docs stay in GitHub and are copied for search |
 | Screens | Recent changes (timeline), Session doc, Search and filters, Feature map, Ask the docs, Repos and setup |
 | Build order | Milestones in `docs/04-tech-stack.md` |
 | Project | Side project, open source under Apache-2.0 |
-| Theme | Graphite: neutral greys, indigo accent, light and dark (`design/theme/tokens.css`) |
+| Theme | Based on roova.africa: white, navy headings, lime fills, Nunito; light and dark switch (`design/theme/tokens.css`) |
 
 ## Recommended next feature ("context loop", from docs/02-ideas.md)
 1. Session flight recorder: hooks log prompts, files edited, commands and test results per session; docs are generated from that log, not only self-reported.
@@ -50,6 +50,7 @@ Open questions for Julius before speccing: is logging prompts and commands accep
 When you change code in this repo, keep a session doc in docs/ai/sessions/.
 - Copy docs/ai/TEMPLATE.md to docs/ai/sessions/YYYY-MM-DD-HHMM-<slug>.md on your first code change.
 - Set `session_id` to the Lior session id given at session start. If a doc with that id exists, update it instead of creating a new one.
-- Fill every heading; write "None" rather than deleting one. Keep it under 60 lines.
+- Small change (under about 20 lines, with no decision and no open question): write the short form, which is only `title`, `date`, `summary`, `type`, `author`, `files` and `session_id`, with no body.
+- Otherwise fill every heading; write "None" rather than deleting one. Keep it under 60 lines. If a short doc's session grows, expand it.
 - Write for a developer who was not in this session: what changed, why, decisions made, how to verify, open questions.
 - List every file you touched in the `files` front matter, and set `feature` to the feature or module.

@@ -21,8 +21,6 @@ session_id:
 
 ## Decisions made
 
-## Files touched
-
 ## How to verify
 
 ## Open questions

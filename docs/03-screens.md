@@ -12,4 +12,4 @@ Six screens, all sharing one top bar: product name "Lior", navigation (Recent ch
 | Repos and setup | Repos.dc.html | Table: repo, CLAUDE.md rule, hook installed, docs last 7 days, last build (flags missing hook); "Add a repo in three steps"; template preview with Copy. |
 
 ## Theme
-Graphite (see `04-tech-stack.md` and `design/theme/tokens.css`). The screen source files still show the earlier Anthropic look: follow them for layout and copy only.
+Based on roova.africa (see `04-tech-stack.md` and `design/theme/tokens.css`). The screen source files still show the earlier Anthropic look: follow them for layout and copy only.

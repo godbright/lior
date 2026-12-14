@@ -1,15 +1,15 @@
 ---
-title: Add the session doc parser and fix the hooks
+title: Build the doc parser, hooks and first two portal screens
 date: 2026-12-14T13:56
-summary: Lior has a tested doc parser, per-session hooks, and now uses the starter kit on itself.
-goal: Finish milestone 1 and settle the stack before building the app.
+summary: Lior reads session docs from local repos into Postgres and shows a timeline and a page per session.
+goal: Finish milestones 1 and 2.
 feature: Session docs
 author: godbright
 type: feature
-status: partial
+status: done
 tags: [hooks, parser, stack]
-areas: [packages, starter-kit, docs, tests]
-files: [packages/schema/src/index.ts, packages/schema/test/parse.test.ts, starter-kit/dot-claude/hooks/require-session-doc.sh, starter-kit/dot-claude/hooks/session-start.sh, starter-kit/dot-claude/hooks/snapshot.sh, starter-kit/dot-claude/settings.json, tests/hook.test.ts, docs/04-tech-stack.md, design/theme/tokens.css, .claude/settings.json, CLAUDE.md]
+areas: [apps, packages, starter-kit, docs, tests]
+files: [packages/schema/src/index.ts, packages/schema/test/parse.test.ts, starter-kit/dot-claude/hooks/require-session-doc.sh, starter-kit/dot-claude/hooks/session-start.sh, starter-kit/dot-claude/hooks/snapshot.sh, starter-kit/dot-claude/settings.json, tests/hook.test.ts, docs/04-tech-stack.md, design/theme/tokens.css, .claude/settings.json, CLAUDE.md, compose.yaml, apps/web/app/page.tsx, "apps/web/app/sessions/[repo]/[file]/page.tsx", apps/web/lib/sync.ts, apps/web/lib/queries.ts, apps/web/lib/read-repo.ts, apps/web/lib/db-schema.ts, apps/web/app/layout.tsx, apps/web/components/logo.tsx, apps/web/components/theme-toggle.tsx, apps/web/app/icon.svg]
 branch: main
 session_id: 4e329193-6f46-49b2-9dbf-bc649911f829
 ---
@@ -17,8 +17,11 @@ session_id: 4e329193-6f46-49b2-9dbf-bc649911f829
 ## What changed
 - New parser for session docs in `packages/schema`.
 - A SessionStart hook snapshots the working tree and gives Claude its session id; the Stop hook checks for that session's doc.
-- Stack changed to a self-hosted Next.js app with Postgres, open source under Apache-2.0, with the Graphite theme.
+- Stack changed to a self-hosted Next.js app with Postgres, open source under Apache-2.0, with a theme based on roova.africa and a light and dark switch.
 - The starter kit is installed in this repo.
+- Small changes now get a short doc, and the "Files touched" body heading is gone.
+- Light and dark switch in the header, a wordmark with antennae and a browser-tab icon.
+- New Next.js app in `apps/web`: startup and on-demand sync from local folders, the timeline with filters, and the session page.
 
 ## Why
 The first hook let one session's doc satisfy another, and Claude was never given the session id it was told to use.
@@ -27,13 +30,12 @@ The first hook let one session's doc satisfy another, and Claude was never given
 - No job queue, so an idle serverless database can sleep.
 - YAML is read with every value as a string; no front matter library that can run code.
 - The hook compares git trees, so committed changes count too.
-
-## Files touched
-See `files` above.
+- Sync replaces a repo's rows in one transaction and keeps the old copy if the repo cannot be read.
+- Doc content is untrusted: no raw HTML, no images, no symlinks out of the repo.
 
 ## How to verify
-`nvm use && pnpm test && pnpm typecheck`. Then start a new Claude Code session here, change some code, and check that it writes a doc.
+`nvm use && pnpm test && pnpm typecheck`, then `pnpm db:up && pnpm dev` and open http://localhost:3000.
 
 ## Open questions
-- The hooks have not been tried in a real Claude Code session.
-- Pulling or switching branches mid-session counts as a change.
+- No sign-in yet, so the app must stay on your own machine until milestone 3.
+- Pulling or switching branches mid-session counts as a change to the hook.

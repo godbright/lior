@@ -41,14 +41,14 @@ Serverless Postgres such as Neon bills while awake, so an idle install must not 
 - Everything copied from git can be deleted and re-synced. Portal-only data (review ticks) needs backups.
 - Removing a repo or uninstalling the App deletes its copied docs.
 
-## Theme: Graphite
-Neutral greys with one indigo accent, light and dark following the system setting. Geist Sans for text and headings, JetBrains Mono for code and paths (both open font licences). Preview: `design/theme/preview.html`. The screen designs still define layout and copy; their Anthropic colours and fonts are not used.
+## Theme: based on roova.africa
+White, plenty of space, navy headings, dark green links, and lime `#7BDD14` for fills only (buttons and the selected filter, with black text). Nunito for text, JetBrains Mono for code and paths (both open font licences). Light and dark follow the system setting, with a switch in the header. Tokens: `design/theme/tokens.css`; preview: `design/theme/preview.html`. The screen designs still define layout and copy; their colours and fonts are not used.
 
 ## Build plan
 | # | Milestone | Done when |
 | --- | --- | --- |
-| 1 | Doc format and starter kit | Parser has tests; hook works in a real repo |
-| 2 | Timeline and session doc, read from a local folder | Both screens render real docs from Postgres |
+| 1 | Doc format and starter kit (done) | Parser has tests; hook works in a real repo |
+| 2 | Timeline and session doc, read from a local folder (done) | Both screens render real docs from Postgres |
 | 3 | GitHub App, sign-in, access filtering | A user sees only their repos; required before any shared install |
 | 4 | Search and filters | Matches text, tags and paths |
 | 5 | Context loop (proposed, needs its own design) | See `02-ideas.md` |

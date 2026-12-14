@@ -18,5 +18,5 @@ now=$(snapshot) || exit 0
 git diff-tree -r --quiet "$start" "$now" -- . ':(exclude)docs/ai' && exit 0
 grep -qsE "^session_id:[[:space:]]*[\"']?${sid}[\"']?[[:space:]]*$" docs/ai/sessions/*.md && exit 0
 
-printf '{"decision":"block","reason":"Code changed but this session has no session doc. Create docs/ai/sessions/YYYY-MM-DD-HHMM-<slug>.md from docs/ai/TEMPLATE.md with session_id: %s, then stop."}\n' "$sid"
+printf '{"decision":"block","reason":"Code changed but this session has no session doc. Create docs/ai/sessions/YYYY-MM-DD-HHMM-<slug>.md from docs/ai/TEMPLATE.md with session_id: %s (short form if the change is small), then stop."}\n' "$sid"
 exit 0

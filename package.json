@@ -9,7 +9,9 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && pnpm -r typecheck",
+    "dev": "pnpm --filter @lior/web dev",
+    "db:up": "docker compose up -d --wait db"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

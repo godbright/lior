@@ -67,7 +67,7 @@ Each doc is Markdown with YAML front matter: the front matter feeds the timeline
 | `session_id` | Claude Code session id | 4f1c… | Update instead of duplicate |
 | `repo` | added by the portal build, not written by Claude | billing-api | Repo filter |
 
-The body has six fixed headings, in this order. They cover what changed, why, decisions made, files touched and open questions, plus how to verify. Claude writes "None" under a heading rather than dropping it, so docs stay comparable.
+The body has five fixed headings, in this order: what changed, why, decisions made, how to verify and open questions. Files are listed only in the `files` field. A small change (under about 20 lines, no decision or open question) gets a short form with front matter only. Claude writes "None" under a heading rather than dropping it, so docs stay comparable.
 
 ```markdown
 ---
@@ -90,7 +90,6 @@ session_id: 4f1c2e
 ## What changed
 ## Why
 ## Decisions made
-## Files touched
 ## How to verify
 ## Open questions
 ```
@@ -175,6 +174,6 @@ Julius asked for the approach that makes most sense to developers on each open p
 | How many repos? | All repos listed in `repos.yml`; start with one or two | The portal is multi-repo from day one, so adding a repo is a config line. |
 | Docusaurus, MkDocs or custom? | Custom app: Next.js and Postgres, self-hosted | Review state, per-repo access and search at scale need a server. |
 | When does it update? | On each push to a repo's default branch, plus a scheduled re-sync | Keeps the feed current, including installs GitHub cannot reach. |
-| Look and feel | Graphite: neutral greys, indigo accent, light and dark | Suits developers and uses only openly licensed fonts. |
+| Look and feel | Based on roova.africa, with a light and dark switch | Requested by Julius. |
 
 The design uses invented sample data from three repos (billing-api, web-app, auth-service).

@@ -5,7 +5,6 @@ export const SECTIONS = [
   "What changed",
   "Why",
   "Decisions made",
-  "Files touched",
   "How to verify",
   "Open questions",
 ] as const;
@@ -101,7 +100,8 @@ export function parseSessionDoc(path: string, source: string): ParseResult {
   };
 }
 
-function splitSections(body: string): Partial<Record<Section, string>> {
+/** The known `##` sections of a doc body. */
+export function splitSections(body: string): Partial<Record<Section, string>> {
   const found = new Map<Section, string[]>();
   let current: string[] | undefined;
   let fence: string | undefined;

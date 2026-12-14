@@ -1,0 +1,2 @@
+ALTER TABLE "sessions" ADD COLUMN "haystack" text GENERATED ALWAYS AS (lower(title || E'\n' || summary || E'\n' || coalesce(goal, '') || E'\n' || coalesce(feature, '') || E'\n' || coalesce(author, '') || E'\n' || coalesce(branch, '') || E'\n' || lior_join(tags) || E'\n' || lior_join(files) || E'\n' || body)) STORED;--> statement-breakpoint
+CREATE INDEX "sessions_haystack" ON "sessions" USING gin ("haystack" gin_trgm_ops);

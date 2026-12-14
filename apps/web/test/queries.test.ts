@@ -4,7 +4,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "../lib/db.ts";
 import { repos, sessions } from "../lib/db-schema.ts";
-import { facets, repoStatus, session, stats, timeline } from "../lib/queries.ts";
+import { countMatches, facets, repoStatus, session, stats, timeline } from "../lib/queries.ts";
 
 // Runs against the development database server, in its own database. Skipped without one.
 const server = process.env.LIOR_TEST_SERVER ?? "postgres://lior:lior@127.0.0.1:5433";
@@ -20,7 +20,7 @@ describe.skipIf(!available)("access filtering", () => {
     await db().insert(repos).values([{ id: 1, name: "o/open" }, { id: 2, name: "o/secret" }]);
     const doc = (repoId: number, who: string) => ({
       repoId, file: "a.md", title: `${who} title`, date: new Date().toISOString().slice(0, 19), summary: "s",
-      author: who, type: "fix", status: "done", tags: [`${who}-tag`], files: ["x"], openQuestions: 1, body: "b",
+      author: who, type: "fix", status: "done", tags: [`${who}-tag`], files: ["src/pay/x.ts"], openQuestions: 1, body: "b",
     });
     await db().insert(sessions).values([doc(1, "open"), doc(2, "secret")]);
   }, 60_000);
@@ -42,6 +42,19 @@ describe.skipIf(!available)("access filtering", () => {
     expect(JSON.stringify(results)).not.toContain("secret");
     expect(await stats([1])).toMatchObject({ sessions: 1, open: 1, repos: 1, files: 1 });
     expect((await timeline([1], {}, 1)).rows).toHaveLength(1);
+  });
+
+  it("searches text, tags and paths, only in allowed repos", async () => {
+    const find = async (q: string, allowed = [1, 2]) => (await timeline(allowed, { q }, 1)).rows.map((r) => r.author);
+    expect(await find("OPEN title")).toEqual(["open"]); // every word, any case
+    expect(await find("secret-tag")).toEqual(["secret"]);
+    expect((await find("src/pay")).sort()).toEqual(["open", "secret"]);
+    expect(await find("src/pay", [1])).toEqual(["open"]);
+    expect(await find("secret", [1])).toEqual([]);
+    expect(await countMatches([1], { q: "secret" })).toBe(0);
+    expect(await find("title nothing-here")).toEqual([]);
+    expect(await find("%")).toEqual([]); // wildcards are taken literally
+    expect(JSON.stringify(await facets([1], { q: "title" }))).not.toContain("secret");
   });
 
   it("returns nothing for someone with no repos", async () => {

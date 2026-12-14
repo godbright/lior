@@ -17,7 +17,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label="Switch between light and dark mode"
       title="Light / dark"
-      className="ml-auto grid size-9 cursor-pointer place-items-center rounded-full border border-border hover:bg-subtle"
+      className="ml-auto sm:ml-0 grid size-9 cursor-pointer place-items-center rounded-full border border-border hover:bg-subtle"
     >
       <svg className="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M20 14.5A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500Z" />

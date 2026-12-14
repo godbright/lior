@@ -6,7 +6,7 @@ Read this first. It hands over everything decided so far in a claude.ai project 
 Developers use Claude Code locally. Claude writes good documentation, but it is scattered across repos, and developers lose track of what their AI implemented, why, and what is still open. We are building a platform that keeps them in context.
 
 ## Where things stand
-- **Phase:** stack and build plan agreed; milestones 1 (parser, hooks) and 2 (timeline and session pages in `apps/web`) are done. Milestone 3 (GitHub App, sign-in, access filtering; `docs/05-github-and-sign-in.md`) is done and works against real GitHub. Next is search. Run the app with `pnpm db:up && pnpm dev`. Run `pnpm test` and `pnpm typecheck` (Node 24).
+- **Phase:** stack and build plan agreed; milestones 1 (parser, hooks) and 2 (timeline and session pages in `apps/web`) are done. Milestone 3 (GitHub App, sign-in, access filtering; `docs/05-github-and-sign-in.md`) is done and works against real GitHub. Milestone 4 (search) is done. Next is milestone 5, the context loop, which needs its design agreed first. Run the app with `pnpm db:up && pnpm dev`. Run `pnpm test` and `pnpm typecheck` (Node 24).
 - **Owner:** Julius. Rule from Julius: do not start building a new piece until its design details are agreed. Propose first, then build.
 - Read these, in order:
   1. `docs/01-design.md`: the agreed design (template, folder convention, CLAUDE.md rule, Stop hook, portal screens, decisions).
@@ -34,7 +34,7 @@ Developers use Claude Code locally. Claude writes good documentation, but it is 
 1. Session flight recorder: hooks log prompts, files edited, commands and test results per session; docs are generated from that log, not only self-reported.
 2. "Where was I?" briefing: a SessionStart hook injects the last sessions' open questions and unfinished work into context and prints a 5-line digest.
 3. Unverified changes queue: mark each change tested / partly / untested; a review inbox lists untested AI changes.
-Open questions for Julius before speccing: is logging prompts and commands acceptable (they may hold sensitive data; plan is to keep logs local in `.claude/`)? Where do developers mostly work: terminal, editor or browser?
+Design: `docs/06-context-loop.md`. Prompt logging and the first surface are decided there; the rest is awaiting agreement.
 
 ## Guesses still unconfirmed
 - `npx ai-docs init` / `ai-docs serve` are placeholder command names.

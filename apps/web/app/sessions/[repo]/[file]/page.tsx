@@ -91,7 +91,7 @@ export default async function SessionPage({ params }: { params: Promise<{ repo: 
             <div className="card">
               <div className="label mb-2">Tags</div>
               <div className="flex flex-wrap gap-2 font-mono text-sm">
-                {row.tags.map((tag) => <Link key={tag} href={`/?tag=${encodeURIComponent(tag)}`} className="text-link">#{tag}</Link>)}
+                {row.tags.map((tag) => <Link key={tag} href={`/search?tag=${encodeURIComponent(tag)}`} className="text-link">#{tag}</Link>)}
               </div>
             </div>
           )}

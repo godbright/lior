@@ -14,7 +14,7 @@ Dec 14, 2026. Lior is an open source (Apache-2.0), self-hosted side project. Thi
 | App | Next.js 16 (App Router), React 19, `output: standalone` | UI and API in one codebase |
 | UI | Tailwind CSS 4, shadcn/ui components | Theme in `design/theme/tokens.css` |
 | Database | PostgreSQL, Drizzle ORM and migrations | Migrations run on start, so upgrades are one step |
-| Search | Postgres full-text search; `pg_trgm` for file paths | pgvector only if Ask needs it |
+| Search | Substring match over one generated column, indexed with `pg_trgm` | Finds parts of identifiers and paths; newest first. pgvector only if Ask needs it |
 | Sign-in | Better Auth with GitHub login | |
 | GitHub | GitHub App, set up with the manifest flow; plain `fetch`, no SDK | Read-only: contents and metadata |
 | Sync | Push webhook handled directly, scheduled re-sync, "Sync now" button; no job queue | Re-sync covers missed webhooks and installs GitHub cannot reach |
@@ -50,7 +50,7 @@ White, plenty of space, navy headings, dark green links, and lime `#7BDD14` for 
 | 1 | Doc format and starter kit (done) | Parser has tests; hook works in a real repo |
 | 2 | Timeline and session doc, read from a local folder (done) | Both screens render real docs from Postgres |
 | 3 | GitHub App, sign-in, access filtering (done) | A user sees only their repos; required before any shared install |
-| 4 | Search and filters | Matches text, tags and paths |
+| 4 | Search and filters (done) | Matches text, tags and paths |
 | 5 | Context loop (proposed, needs its own design) | See `02-ideas.md` |
 | 6 | Feature map | |
 | 7 | Ask the docs | Cites a source for each claim, or says it has none |

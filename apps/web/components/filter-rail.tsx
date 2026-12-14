@@ -1,0 +1,34 @@
+import Link from "next/link";
+import { filterHref } from "@/lib/filter-params";
+import { FILTERS, type facets, type Filters } from "@/lib/queries";
+
+const TITLES = { repo: "Repo", type: "Type", status: "Status", author: "Author", tag: "Tags" };
+
+export function FilterRail({ path, filters, options }: { path: string; filters: Filters; options: Awaited<ReturnType<typeof facets>> }) {
+  const filtered = Object.keys(filters).length > 0;
+  return (
+    <aside aria-label="Filters" className="space-y-5">
+      {filtered && <Link href="/" className="block text-link underline">{filters.q ? "Clear search and filters" : "Clear filters"}</Link>}
+      {FILTERS.map((key) => options[key].length > 0 && (
+        <div key={key}>
+          <div className="label mb-1.5">{TITLES[key]}</div>
+          <div className="-ml-3 flex flex-wrap gap-1">
+            {options[key].map(({ value, n }) => {
+              const active = filters[key] === value;
+              return (
+                <Link
+                  key={value}
+                  href={filterHref(path, { ...filters, [key]: active ? undefined : value })}
+                  aria-current={active ? "true" : undefined}
+                  className={`rounded-control px-3 py-1.5 text-sm font-medium ${active ? "bg-accent text-on-accent" : "text-muted hover:bg-subtle"}`}
+                >
+                  {value} <span className="opacity-70">{n}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </aside>
+  );
+}

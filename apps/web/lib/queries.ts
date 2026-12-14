@@ -1,14 +1,16 @@
-import { and, arrayContains, count, countDistinct, desc, eq, getTableColumns, gte, inArray, lt, sql, sum, type SQL } from "drizzle-orm";
+import { and, arrayContains, count, countDistinct, desc, eq, getTableColumns, gte, inArray, like, lt, sql, sum, type SQL } from "drizzle-orm";
 import { db } from "./db.ts";
-import { repos, sessions } from "./db-schema.ts";
+import { repos, sessions, type SessionRow } from "./db-schema.ts";
+import { likePattern, searchTerms } from "./search.ts";
 
 // Every query takes the repos the viewer may see as its first argument.
 const visible = (allowed: number[]) => inArray(sessions.repoId, allowed);
-const columns = { ...getTableColumns(sessions), repo: repos.name };
-export type SessionView = typeof sessions.$inferSelect & { repo: string };
+const { haystack: _, ...stored } = getTableColumns(sessions);
+const columns = { ...stored, repo: repos.name };
+export type SessionView = SessionRow & { repo: string };
 
 export const FILTERS = ["repo", "type", "status", "author", "tag"] as const;
-export type Filters = Partial<Record<(typeof FILTERS)[number], string>>;
+export type Filters = Partial<Record<(typeof FILTERS)[number] | "q", string>>;
 export const PAGE_SIZE = 50;
 
 function where(allowed: number[], f: Filters): SQL | undefined {
@@ -19,6 +21,8 @@ function where(allowed: number[], f: Filters): SQL | undefined {
     f.status ? eq(sessions.status, f.status) : undefined,
     f.author ? eq(sessions.author, f.author) : undefined,
     f.tag ? arrayContains(sessions.tags, [f.tag]) : undefined,
+    // Every term must appear somewhere in the doc.
+    ...searchTerms(f.q).map((term) => like(sessions.haystack, likePattern(term))),
   );
 }
 
@@ -31,6 +35,15 @@ export async function timeline(allowed: number[], filters: Filters, page: number
     .limit(PAGE_SIZE + 1)
     .offset((page - 1) * PAGE_SIZE);
   return { rows: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
+}
+
+export async function countMatches(allowed: number[], filters: Filters) {
+  const [row] = await db()
+    .select({ n: count() })
+    .from(sessions)
+    .innerJoin(repos, eq(repos.id, sessions.repoId))
+    .where(where(allowed, filters));
+  return row?.n ?? 0;
 }
 
 export async function stats(allowed: number[]) {
@@ -50,20 +63,21 @@ export async function stats(allowed: number[]) {
   };
 }
 
-export async function facets(allowed: number[]) {
+/** Filter counts, over the sessions that match `filters`. */
+export async function facets(allowed: number[], filters: Filters = {}) {
   const by = async (column: typeof repos.name | typeof sessions.type | typeof sessions.status | typeof sessions.author) => {
     const rows = await db()
       .select({ value: column, n: count() })
       .from(sessions)
       .innerJoin(repos, eq(repos.id, sessions.repoId))
-      .where(visible(allowed))
+      .where(where(allowed, filters))
       .groupBy(column)
       .orderBy(desc(count()), column)
       .limit(12);
     return rows.filter((r): r is { value: string; n: number } => r.value !== null);
   };
   const tags = await db().execute<{ value: string; n: string }>(
-    sql`select tag as value, count(*) as n from ${sessions}, unnest(${sessions.tags}) as tag where ${visible(allowed)} group by tag order by n desc, tag limit 12`,
+    sql`select tag as value, count(*) as n from ${sessions} inner join ${repos} on ${repos.id} = ${sessions.repoId}, unnest(${sessions.tags}) as tag where ${where(allowed, filters)} group by tag order by n desc, tag limit 12`,
   );
   const [repo, type, status, author] = await Promise.all([
     by(repos.name), by(sessions.type), by(sessions.status), by(sessions.author),

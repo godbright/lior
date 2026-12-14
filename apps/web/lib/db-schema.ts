@@ -1,3 +1,4 @@
+import { sql, type SQL } from "drizzle-orm";
 import { bigint, boolean, index, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 // --- A copy of what is in git. It can be deleted and synced again. ---
@@ -36,11 +37,21 @@ export const sessions = pgTable(
     pr: text(),
     sessionId: text("session_id"),
     body: text().notNull(),
+    // Everything search looks at, lower-cased. Postgres keeps it up to date.
+    haystack: text().generatedAlwaysAs(
+      (): SQL =>
+        sql`lower(title || E'\\n' || summary || E'\\n' || coalesce(goal, '') || E'\\n' || coalesce(feature, '') || E'\\n' || coalesce(author, '') || E'\\n' || coalesce(branch, '') || E'\\n' || lior_join(tags) || E'\\n' || lior_join(files) || E'\\n' || body)`,
+    ),
   },
-  (t) => [primaryKey({ columns: [t.repoId, t.file] }), index("sessions_date").on(t.date)],
+  (t) => [
+    primaryKey({ columns: [t.repoId, t.file] }),
+    index("sessions_date").on(t.date),
+    index("sessions_haystack").using("gin", sql`${t.haystack} gin_trgm_ops`),
+  ],
 );
 
-export type SessionRow = typeof sessions.$inferSelect;
+/** A row as the sync writes it: Postgres fills in `haystack`. */
+export type SessionRow = Omit<typeof sessions.$inferSelect, "haystack">;
 
 // --- The GitHub App credentials, encrypted. ---
 

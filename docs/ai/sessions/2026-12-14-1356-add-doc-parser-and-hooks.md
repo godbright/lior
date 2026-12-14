@@ -1,8 +1,8 @@
 ---
-title: Build the doc parser, hooks, portal, GitHub sign-in, search and the context loop
+title: Build the doc parser, hooks, portal, GitHub sign-in, search, context loop and feature map
 date: 2026-12-14T13:56
 summary: Lior reads session docs from GitHub and shows each signed-in person only the repos they can read.
-goal: Finish milestones 1 to 5.
+goal: Finish milestones 1 to 6.
 feature: Session docs
 author: godbright
 type: feature
@@ -22,6 +22,11 @@ session_id: 4e329193-6f46-49b2-9dbf-bc649911f829
 - Small changes now get a short doc, and the "Files touched" body heading is gone.
 - Light and dark switch in the header, a wordmark with antennae and a browser-tab icon.
 - New Next.js app in `apps/web`: startup and on-demand sync from local folders, the timeline with filters, and the session page.
+- GitHub App setup at `/setup`, GitHub sign-in, per-repo access filtering, webhooks, a Settings page and a Docker image.
+- Search over text, tags and file paths, with highlights and filters.
+- Context loop: hooks record edits and commands locally, brief new sessions, and mark docs tested or not; the portal has a Needs review screen.
+- Sync no longer blocks startup or the Sync button, checks repos in parallel and skips ones with nothing newly pushed.
+- A feature map screen: decisions, open questions, changed folders and sessions per feature.
 
 ## Why
 The first hook let one session's doc satisfy another, and Claude was never given the session id it was told to use.
@@ -30,10 +35,6 @@ The first hook let one session's doc satisfy another, and Claude was never given
 - No job queue, so an idle serverless database can sleep.
 - YAML is read with every value as a string; no front matter library that can run code.
 - The hook compares git trees, so committed changes count too.
-- GitHub App setup at `/setup`, GitHub sign-in, per-repo access filtering, webhooks, a Settings page and a Docker image.
-- Search over text, tags and file paths, with highlights and filters.
-- Context loop: hooks record edits and commands locally, brief new sessions, and mark docs tested or not; the portal has a Needs review screen.
-- Sync no longer blocks startup or the Sync button, checks repos in parallel and skips ones with nothing newly pushed.
 - Access fails closed: if GitHub cannot confirm it, nothing is shown.
 - Sync replaces a repo's rows in one transaction and keeps the old copy if the repo cannot be read.
 - Doc content is untrusted: no raw HTML, no images, no symlinks out of the repo.

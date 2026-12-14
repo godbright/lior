@@ -21,6 +21,7 @@ export default async function SessionPage({ params }: { params: Promise<{ repo: 
   const { row, earlier } = found;
   const review = await reviewOf(repoIds, row.repoId, row.file);
   const sections = splitSections(row.body);
+  const featureName = row.feature?.trim() || row.files.find((f) => f.indexOf("/") > 0)?.split("/")[0] || "Unsorted";
   const main = SECTIONS.filter((name) => name !== "Open questions" && sections[name]);
   const info = [
     ["Goal", row.goal],
@@ -76,6 +77,10 @@ export default async function SessionPage({ params }: { params: Promise<{ repo: 
           ))}
           {/* Short docs and unexpected headings still show what they say. */}
           {main.length === 0 && (row.body.trim() ? <Markdown>{row.body}</Markdown> : <p className="text-muted">Small change: no further notes.</p>)}
+          <Link href={`/features?f=${encodeURIComponent(featureName.toLowerCase())}`} className="card block hover:bg-subtle">
+            <div className="label">Feature map →</div>
+            Everything in {featureName}
+          </Link>
           {earlier && (
             <Link href={sessionHref(earlier)} className="card block hover:bg-subtle">
               <div className="label">← Earlier in {row.repo}</div>

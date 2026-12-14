@@ -52,7 +52,7 @@ White, plenty of space, navy headings, dark green links, and lime `#7BDD14` for 
 | 3 | GitHub App, sign-in, access filtering (done) | A user sees only their repos; required before any shared install |
 | 4 | Search and filters (done) | Matches text, tags and paths |
 | 5 | Context loop (done) | See `06-context-loop.md` |
-| 6 | Feature map | |
+| 6 | Feature map (done) | |
 | 7 | Ask the docs | Cites a source for each claim, or says it has none |
 
 ## Milestone 1 details

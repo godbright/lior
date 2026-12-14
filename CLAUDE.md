@@ -6,7 +6,7 @@ Read this first. It hands over everything decided so far in a claude.ai project 
 Developers use Claude Code locally. Claude writes good documentation, but it is scattered across repos, and developers lose track of what their AI implemented, why, and what is still open. We are building a platform that keeps them in context.
 
 ## Where things stand
-- **Phase:** stack and build plan agreed; milestones 1 (parser, hooks) and 2 (timeline and session pages in `apps/web`) are done. Milestone 3 (GitHub App, sign-in, access filtering; `docs/05-github-and-sign-in.md`) is done and works against real GitHub. Milestones 4 (search) and 5 (context loop, `docs/06-context-loop.md`) are done. Next is milestone 6, the feature map. Run the app with `pnpm db:up && pnpm dev`. Run `pnpm test` and `pnpm typecheck` (Node 24).
+- **Phase:** stack and build plan agreed; milestones 1 (parser, hooks) and 2 (timeline and session pages in `apps/web`) are done. Milestone 3 (GitHub App, sign-in, access filtering; `docs/05-github-and-sign-in.md`) is done and works against real GitHub. Milestones 4 (search) and 5 (context loop, `docs/06-context-loop.md`) are done, as is milestone 6 (feature map). Next is milestone 7, ask the docs. Run the app with `pnpm db:up && pnpm dev`. Run `pnpm test` and `pnpm typecheck` (Node 24).
 - **Owner:** Julius. Rule from Julius: do not start building a new piece until its design details are agreed. Propose first, then build.
 - Read these, in order:
   1. `docs/01-design.md`: the agreed design (template, folder convention, CLAUDE.md rule, Stop hook, portal screens, decisions).

@@ -1,9 +1,11 @@
 import { resolve } from "node:path";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { eq } from "drizzle-orm";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "../lib/db.ts";
 import { repos, sessions } from "../lib/db-schema.ts";
+import { featureList, featureSessions } from "../lib/features.ts";
 import { reviewOf, reviewQueue, setChecked } from "../lib/reviews.ts";
 import { countMatches, facets, repoStatus, session, stats, timeline } from "../lib/queries.ts";
 
@@ -72,6 +74,22 @@ describe.skipIf(!available)("access filtering", () => {
     expect(await names([1])).toEqual(["open"]);
     await db().update(sessions).set({ verified: "tested" });
     expect(await names([1, 2])).toEqual([]);
+  });
+
+  it("groups by feature, else by top folder, only in allowed repos", async () => {
+    await db().update(sessions).set({ feature: "Billing" }).where(eq(sessions.repoId, 2));
+    expect(await featureList([1, 2])).toEqual([
+      { key: "billing", name: "Billing", n: 1 },
+      { key: "src", name: "src", n: 1 },
+    ]);
+    expect(await featureList([1])).toEqual([{ key: "src", name: "src", n: 1 }]);
+    expect(await featureList([])).toEqual([]);
+    expect(await featureList([1, 2], "o/open")).toHaveLength(1);
+    expect((await featureSessions([1, 2], "billing")).map((r) => r.repo)).toEqual(["o/secret"]);
+    expect(await featureSessions([1], "billing")).toEqual([]);
+    await db().update(sessions).set({ feature: null, files: ["README.md"] });
+    expect(await featureList([1])).toEqual([{ key: "unsorted", name: "Unsorted", n: 1 }]);
+    await db().update(sessions).set({ files: ["src/pay/x.ts"] });
   });
 
   it("returns nothing for someone with no repos", async () => {

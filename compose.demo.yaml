@@ -1,0 +1,31 @@
+# A look around Lior with invented data, no GitHub and no sign-in:
+#   docker compose -f compose.demo.yaml up
+# It has its own database, and listens on this computer only. Remove it with `down -v`.
+name: lior-demo
+services:
+  demo:
+    build: .
+    command: sh -c "node demo/generate.mjs /tmp/demo && exec node apps/web/server.js"
+    environment:
+      DATABASE_URL: postgres://lior:lior@db:5432/lior
+      # Public on purpose: the demo holds nothing secret.
+      LIOR_SECRET: demo-only-secret-that-protects-nothing-real
+      LIOR_URL: http://localhost:${LIOR_DEMO_PORT:-3010}
+      LIOR_LOCAL_MODE: "1"
+      LIOR_LOCAL_REPOS: /tmp/demo/billing-api,/tmp/demo/web-app,/tmp/demo/auth-service
+      LIOR_SYNC_MINUTES: "0"
+    ports:
+      - "127.0.0.1:${LIOR_DEMO_PORT:-3010}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lior
+      POSTGRES_PASSWORD: lior
+      POSTGRES_DB: lior
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lior"]
+      interval: 2s
+      start_period: 60s

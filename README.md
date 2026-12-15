@@ -4,7 +4,17 @@ Know what your AI coding agent did, why, and what is still open.
 
 Claude Code writes good notes about its work, but they end up scattered across repos, or lost when the session ends. Lior has each session write a short doc into the repo it changed, then shows all of them in one place. It is open source and self-hosted: your docs stay in your GitHub, and Lior keeps a copy on your own server.
 
-![The feature map, showing what was built feature by feature](docs/images/feature-map.png)
+![Lior's docs timeline, a session doc, the feature map, the list to verify and search](docs/images/demo.gif)
+
+## Try the demo
+Three invented projects, with no GitHub, sign-in or keys. You need Docker.
+
+```
+git clone https://github.com/godbright/lior.git && cd lior
+docker compose -f compose.demo.yaml up
+```
+
+The first run builds the app, which takes a few minutes. Then open http://localhost:3010. It has its own database and listens on your computer only. Remove it with `docker compose -f compose.demo.yaml down -v`. If port 3010 is taken, put `LIOR_DEMO_PORT=3011` before the command.
 
 **Status:** early. Everything listed below is built and works, but there are no versioned releases yet. Read [Limitations](#limitations) before relying on it.
 
@@ -188,6 +198,7 @@ To try Lior without GitHub, set `LIOR_LOCAL_MODE=1` and `LIOR_LOCAL_REPOS` (comm
 | `apps/web/` | The portal: Next.js, Drizzle and Postgres, Better Auth, Tailwind |
 | `packages/schema/` | The session doc parser |
 | `starter-kit/` | The plugin: what a repo needs to produce docs |
+| `demo/` | Invented data for the demo |
 | `tests/` | Parser and hook tests (app tests are in `apps/web/test/`) |
 | `docs/` | Design notes; start with [04-tech-stack.md](docs/04-tech-stack.md) |
 

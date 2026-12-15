@@ -16,5 +16,6 @@ COPY --from=build /app/apps/web/.next/standalone ./
 COPY --from=build /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build /app/apps/web/drizzle ./apps/web/drizzle
 COPY --from=build /app/starter-kit ./starter-kit
+COPY --from=build /app/demo ./demo
 USER node
 CMD ["node", "apps/web/server.js"]
